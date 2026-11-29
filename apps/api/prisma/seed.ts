@@ -258,7 +258,7 @@ const CONCERNS: Concern[] = [
     evidenceLevel: 'ESTABLISHED',
     weight: 100,
     description:
-      'BHA(살리실산)는 지용성이라 모공 속 피지와 각질을 녹여 면포와 여드름을 개선합니다.',
+      'BHA(살리실산)는 지용성이라 모공 속 피지와 각질을 녹여 트러블·좁쌀이 고민인 피부 관리에 도움을 줍니다.',
   },
   {
     group: 'BHA류',

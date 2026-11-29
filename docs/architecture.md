@@ -92,8 +92,8 @@ Postgres unique는 null끼리 충돌하지 않아 `(provider, providerId)` 제�
 - **golden-rules로 바로 올린 이유.** 리뷰 요약 제안(출력 가드)과 §10-6 원칙 3이 같은 점검을 따로 요구하고 있었다.
   개별 기능의 체크 항목으로 두면 기능마다 다시 정해야 한다.
 
-기존 문구 정리: 규칙을 만들 때 `apps/api/prisma/seed.ts`의 `IngredientGroupConcern.description` 8건이
-"항염·항균 작용으로 개선", "염증 반응을 완화", 질환명 "주사(rosacea)", "장벽을 복구" 같은 표현을 쓰고 있어 같은 날 고쳤다.
+기존 문구 정리: 규칙을 만들 때 `apps/api/prisma/seed.ts`의 `IngredientGroupConcern.description` 9건이
+"항염·항균 작용으로 개선", "염증 반응을 완화", "여드름을 개선", 질환명 "주사(rosacea)", "장벽을 복구" 같은 표현을 쓰고 있어 같은 날 고쳤다.
 바꾼 방향은 세 가지다. 의학 용어를 사용자 말로 바꾸고(염증후색소침착 → 트러블 자국, 홍조 → 붉은 기, 면포 → 좁쌀),
 단정형("개선합니다")을 "~에 도움을 줍니다"로 바꾸고, 문장의 확신 정도를 `evidenceLevel`에 맞췄다.
 `docs/functional-ingredients.md`는 내부 근거 문서라 학술 표현을 그대로 둔다.
