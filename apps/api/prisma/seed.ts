@@ -353,7 +353,7 @@ const CONCERNS: Concern[] = [
     evidenceLevel: 'ESTABLISHED',
     weight: 90,
     description:
-      '나이아신아마이드는 피지 분비를 조절하고 항염 작용으로 트러블을 완화합니다.',
+      '나이아신아마이드는 피지 조절과 진정을 도와 트러블이 잦은 피부 관리에 도움을 줍니다.',
   },
   {
     group: '나이아신아마이드',
@@ -380,7 +380,7 @@ const CONCERNS: Concern[] = [
     evidenceLevel: 'COMMON_BELIEF',
     weight: 60,
     description:
-      '나이아신아마이드는 염증 반응을 완화하고 장벽을 강화해 홍조를 줄입니다.',
+      '나이아신아마이드는 피부 진정과 장벽 강화를 도와 붉은 기가 고민인 피부에 도움을 줍니다.',
   },
   {
     group: '나이아신아마이드',
@@ -409,7 +409,7 @@ const CONCERNS: Concern[] = [
     evidenceLevel: 'ESTABLISHED',
     weight: 90,
     description:
-      '아젤라익애씨드는 항균·각질·항염 작용으로 염증성 트러블과 면포를 함께 개선합니다.',
+      '아젤라익애씨드는 각질과 피지를 정리하고 진정을 도와 트러블·좁쌀이 고민인 피부 관리에 도움을 줍니다.',
   },
   {
     group: '아젤라익애씨드',
@@ -418,7 +418,7 @@ const CONCERNS: Concern[] = [
     evidenceLevel: 'ESTABLISHED',
     weight: 85,
     description:
-      '아젤라익애씨드는 주사(rosacea)와 홍조 개선에 대한 임상 근거가 강합니다.',
+      '아젤라익애씨드는 붉은 기가 고민인 피부의 진정에 도움을 준다는 연구 근거가 충분합니다.',
   },
   {
     group: '아젤라익애씨드',
@@ -427,7 +427,7 @@ const CONCERNS: Concern[] = [
     evidenceLevel: 'COMMON_BELIEF',
     weight: 70,
     description:
-      '아젤라익애씨드는 티로시나제를 억제하고 염증후색소침착(PIH)을 개선합니다.',
+      '아젤라익애씨드는 멜라닌 생성에 관여하는 효소를 억제해 트러블 뒤 남는 자국 완화에 도움을 줍니다.',
   },
   {
     group: '아젤라익애씨드',
@@ -447,7 +447,7 @@ const CONCERNS: Concern[] = [
     evidenceLevel: 'ESTABLISHED',
     weight: 90,
     description:
-      '트라넥삼산은 국소 도포 시 기미와 염증후색소침착을 개선하는 근거가 축적되어 있습니다.',
+      '트라넥삼산은 기미·잡티와 트러블 자국 완화에 도움을 준다는 근거가 쌓이고 있습니다.',
   },
 
   // 진정·장벽 성분
@@ -458,7 +458,7 @@ const CONCERNS: Concern[] = [
     evidenceLevel: 'ESTABLISHED',
     weight: 100,
     description:
-      '세라마이드·판테놀 등 장벽 성분은 손상된 피부 장벽을 복구해 자극 반응을 줄입니다.',
+      '세라마이드·판테놀 등 장벽 성분은 피부 장벽 회복을 도와 자극을 덜 느끼게 합니다.',
   },
   {
     group: '진정·장벽 성분',
@@ -467,7 +467,7 @@ const CONCERNS: Concern[] = [
     evidenceLevel: 'COMMON_BELIEF',
     weight: 70,
     description:
-      '센텔라·비사보롤 등 진정 성분은 염증과 혈관 반응을 완화해 홍조를 줄입니다.',
+      '센텔라·비사보롤 등 진정 성분은 예민해진 피부를 진정시켜 붉은 기 완화에 도움을 줍니다.',
   },
   {
     group: '진정·장벽 성분',
