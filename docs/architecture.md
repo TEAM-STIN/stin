@@ -301,6 +301,21 @@ vite는 어느 `package.json`에도 없고 `vitest`·`@vitejs/plugin-react`의 p
 - **지울 때:** vitest·plugin-react가 패치된 vite를 요구하는 버전으로 올라가면 이 override는 필요 없다.
   남겨 두면 vite 9로 갈 때 막으므로 그때 지운다.
 
+### 왜 secret scanning과 push protection을 켰는가 (2026-12-01)
+
+GitHub 레포 설정(Settings → Advanced Security)이라 레포에 남긴다 (AGENTS.md 규칙 7). 켤 때 열린 알림은 0건이었다.
+
+- **public 레포라 비밀값은 push되는 순간 노출된다.** 이미 올라간 걸 알려 주는 secret scanning만으로는 늦다.
+  push protection은 비밀값이 든 push 자체를 거부한다.
+- **이 레포의 다른 방어선은 도구마다 다르다.** `.env`는 `.gitignore`가 막고, Claude Code는 `.claude/settings.json`
+  deny로 읽기를 막는다. `git add -f`나 다른 도구로 넘어온 비밀값은 push protection이 마지막으로 막는다.
+- **public 레포라 무료다.** Organization은 free 플랜이다.
+- **켜지 않은 옵션:** `non_provider_patterns`(서비스 형식이 아닌 비밀번호·DB 연결 문자열 탐지)와
+  `validity_checks`(찾은 토큰이 유효한지 확인). `DATABASE_URL` 같은 값은 앞의 옵션을 켜야 잡힌다.
+  켤지는 아직 정하지 않았다 (아래 "미해결/보류 사항").
+
+push protection에 막히면 커밋에서 비밀값을 빼고 다시 push한다. 오탐이면 GitHub가 주는 링크에서 사유를 적고 허용한다.
+
 ## 추천 엔진 처리 흐름
 
 ```
@@ -324,3 +339,5 @@ vite는 어느 `package.json`에도 없고 `vitest`·`@vitejs/plugin-react`의 p
 - **리뷰 정책 구현 (2026-12-01 결정의 후속)** — 리뷰 봇 선택, 필수 체크를 실패시키는 기준,
   CODEOWNERS 경로, 브랜치 보호 변경(admin 작업). 경로 후보: `apps/api/prisma/migrations/`, `.github/`,
   `.husky/`, `AGENTS.md`, `scripts/check-docs.mjs`
+- **secret scanning 추가 옵션 (2026-12-01)** — `non_provider_patterns`·`validity_checks`를 켤지.
+  앞의 것은 `DATABASE_URL` 같은 값도 잡지만 오탐이 늘 수 있다
