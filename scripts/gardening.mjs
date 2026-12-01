@@ -11,60 +11,24 @@
 
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { fileURLToPath } from 'node:url';
+import {
+  STALE_DEBT_DAYS,
+  countCheckboxes,
+  hasSiblingTest,
+  isShadcnOriginal,
+  parseDebtRows,
+  staleDebt,
+} from './gardening-rules.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
-/** 기술 부채가 이 일수를 넘기면 들춰낸다. */
-export const STALE_DEBT_DAYS = 30;
 /** AGENTS.md가 상한의 이 비율을 넘으면 미리 알린다. */
 const AGENTS_WARN_RATIO = 0.8;
 const AGENTS_MAX_LINES = 100;
 
 const read = (p) => readFileSync(p, 'utf8');
 const rel = (p) => relative(ROOT, p);
-
-// ── 순수 로직 (테스트 대상) ──────────────────────────────────────────────
-
-/** tech-debt-tracker의 "미해결" 표에서 행을 뽑는다. */
-export function parseDebtRows(markdown) {
-  const section = markdown.split('## 미해결')[1]?.split('## 해결')[0] ?? '';
-  const rows = [];
-  for (const line of section.split('\n')) {
-    const m = /^\|\s*(\d{4}-\d{2}-\d{2})\s*\|\s*([^|]+?)\s*\|\s*(.+?)\s*\|\s*([SML])\s*\|$/.exec(
-      line.trim(),
-    );
-    if (m) rows.push({ date: m[1], area: m[2], what: m[3], size: m[4] });
-  }
-  return rows;
-}
-
-/** 오늘 기준으로 며칠 지났는지. */
-export function daysSince(date, today) {
-  const ms = Date.parse(`${today}T00:00:00Z`) - Date.parse(`${date}T00:00:00Z`);
-  return Math.floor(ms / 86_400_000);
-}
-
-/** 방치 기준을 넘긴 항목만 남긴다. */
-export function staleDebt(rows, today, maxDays = STALE_DEBT_DAYS) {
-  return rows
-    .map((r) => ({ ...r, age: daysSince(r.date, today) }))
-    .filter((r) => r.age >= maxDays)
-    .sort((a, b) => b.age - a.age);
-}
-
-/** 실행 계획의 체크박스를 센다. 전부 끝났으면 completed로 옮길 때다. */
-export function countCheckboxes(markdown) {
-  const done = (markdown.match(/^- \[x\]/gim) ?? []).length;
-  const open = (markdown.match(/^- \[ \]/gim) ?? []).length;
-  return { done, open, complete: open === 0 && done > 0 };
-}
-
-/** 소스 파일에 짝이 되는 테스트가 있는지. */
-export function hasSiblingTest(file, siblings) {
-  const base = file.replace(/\.(ts|tsx)$/, '');
-  return siblings.some((s) => s === `${base}.spec.ts` || s === `${base}.test.ts` || s === `${base}.test.tsx`);
-}
 
 // ── 수집 ────────────────────────────────────────────────────────────────
 
@@ -127,24 +91,12 @@ function main() {
     }
   }
 
-  // 4. 채워지지 않은 참조 문서
-  const refsPath = join(ROOT, 'docs/references/README.md');
-  if (existsSync(refsPath)) {
-    const { open } = countCheckboxes(read(refsPath));
-    if (open) {
-      add(
-        `비어 있는 외부 레퍼런스 ${open}건`,
-        ['`docs/references/`의 llms.txt가 아직 없습니다'],
-        'Next 16·Prisma 7·NestJS 11은 학습 데이터보다 최신이라, 없으면 에이전트가 ' +
-          '존재하지 않는 API를 씁니다. 이미 Prisma 7에서 한 번 겪었습니다.',
-      );
-    }
-  }
-
-  // 5. 짝이 되는 테스트가 없는 소스
+  // 4. 짝이 되는 테스트가 없는 소스
   const sources = [
     ...walk(join(ROOT, 'apps/api/src')).filter((f) => /\.(service|controller)\.ts$/.test(f)),
-    ...walk(join(ROOT, 'apps/web/components')).filter((f) => /\.tsx$/.test(f) && !/\.test\./.test(f)),
+    ...walk(join(ROOT, 'apps/web/components')).filter(
+      (f) => /\.tsx$/.test(f) && !/\.test\./.test(f) && !isShadcnOriginal(rel(f)),
+    ),
   ];
   const all = [...walk(join(ROOT, 'apps/api/src')), ...walk(join(ROOT, 'apps/web/components'))];
   const untested = sources.filter((f) => !hasSiblingTest(f, all));
@@ -178,7 +130,4 @@ function main() {
   console.log(out.join('\n'));
 }
 
-// 직접 실행할 때만 돈다. 테스트에서 import할 때는 순수 함수만 가져간다.
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  main();
-}
+main();

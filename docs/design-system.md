@@ -79,14 +79,9 @@ radius 스케일 (`--radius: 0.75rem` 기준):
 
 ## 컴포넌트 규칙
 
-```
-components/ui/*         shadcn 생성물. 원본에 가깝게 유지 — 색/크기는 토큰과 최소 수정으로만.
-components/*            여러 화면이 공유하는 우리 조합 컴포넌트.
-components/<feature>/*  특정 화면 전용 컴포넌트. 다른 화면에서 필요해지면 승격 검토.
-```
+컴포넌트 배치(`components/ui`·공용·화면 전용), shadcn 추가, 아이콘 규칙은
+[apps/web/AGENTS.md](../apps/web/AGENTS.md) "컴포넌트 배치"가 정본이다. 토큰만 쓰는 규칙은
+[golden-rules.md](golden-rules.md) 3번. 여기에는 컴포넌트의 **값**만 둔다.
 
-- shadcn: `pnpm dlx shadcn@latest add <name>` — 추가는 **PR로**. `components.json` 커밋됨.
-- 테마 변경은 `globals.css` 토큰에서만. 컴포넌트 파일에 하드코딩 색 금지.
-- 아이콘: `lucide-react`, 기본 `strokeWidth={1.8}`.
 - Button: `size="lg"`가 모바일 기본 CTA(높이 48). pill 형태 강조 CTA는 사용처에서
   `className="rounded-full px-12 text-base shadow-cta"` 부여.

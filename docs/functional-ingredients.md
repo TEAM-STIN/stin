@@ -2,10 +2,10 @@
 
 피부 고민(`ConcernTag`)별 도움/회피 성분 정리 문서.
 
-**구현 반영 상태**: 이 문서의 `[DB]` 항목은 아래에 반영됨.
-- 스키마: `IngredientGroupConcern` 모델 + `ConcernEffect` enum — [schema.prisma](../apps/api/prisma/schema.prisma)
-- 마이그레이션: `20260902000000_add_ingredient_group_concern`
-- 시드: [seed.ts](../apps/api/prisma/seed.ts) — 그룹 11개 / 병용 규칙 8건 / 고민 매핑 40여 건
+**구현 반영 상태**: 이 문서의 `[DB]` 항목은 아래에 반영됨. 건수는 적지 않는다 — 손으로 적은 숫자는
+시드와 어긋난다. 실제 값은 시드 데이터가 정본이다.
+- 스키마: `IngredientGroupConcern`·`ConcernEffect`, `IngredientGroup.preferredTimeOfDay` — [schema.prisma](../apps/api/prisma/schema.prisma)
+- 시드 데이터: [seed-data.ts](../apps/api/prisma/seed-data.ts) — 그룹·병용 규칙·고민 매핑·시간대
 - 그룹 분할: `AHA/BHA류` → `AHA류` · `BHA류` · `PHA류` (LHA=캡릴로일살리실산은 BHA류 성분으로 편입)
 
 ## 정리 포맷
