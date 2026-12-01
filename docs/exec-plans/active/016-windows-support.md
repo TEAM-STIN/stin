@@ -45,7 +45,7 @@ CI의 Windows job이 이를 매 PR마다 확인하고, 필수 체크로 걸려 �
 - [ ] web 워커 타임아웃 — 팀원 PC 진단 회신 후 판단
 - [ ] 팀원 Windows에서 `pnpm verify` 통과 확인
 - [ ] 브랜치 보호 필수 체크에 Windows job 추가 — 사람(admin)
-- [ ] `pnpm verify` 통과
+- [x] `pnpm verify` 통과 (macOS) · CI ubuntu·windows green
 - [ ] 머지 후 completed로 이동
 
 ## 결정 로그
@@ -57,7 +57,6 @@ CI의 Windows job이 이를 매 PR마다 확인하고, 필수 체크로 걸려 �
   이유: 설정 한 줄이고 기존 스크립트(`${WEB_PORT:-3000}`)를 고치지 않아도 된다. macOS에서 기본값·덮어쓰기 둘 다 확인.
 - **2026-12-01** — `scripts/worktree-up.sh`는 PowerShell로 옮기지 않고 Git Bash에서 돌리게 함. 이유: Git for Windows에
   bash가 들어 있고 husky 훅도 이미 그걸로 돈다(팀원 확인). 두 벌을 유지할 이유가 없다.
-
 - **2026-12-01** — `commitlint.test.mjs`는 `node_modules/.bin/commitlint` 대신 `@commitlint/cli/cli.js`를 `node`로 실행.
   이유: Windows의 `.bin`은 `.cmd` 래퍼라 `spawnSync`가 바로 실행하지 못한다(Windows CI에서 8건 실패로 발견).
 
