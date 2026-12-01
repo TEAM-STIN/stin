@@ -98,8 +98,8 @@ Postgres unique는 null끼리 충돌하지 않아 `(provider, providerId)` 제�
 단정형("개선합니다")을 "~에 도움을 줍니다"로 바꾸고, 문장의 확신 정도를 `evidenceLevel`에 맞췄다.
 `docs/functional-ingredients.md`는 내부 근거 문서라 학술 표현을 그대로 둔다.
 
-후속 과제: 지금은 사람이 점검한다. 시드·LLM 출력에 기계적 검사(금칙어 매칭 테스트)를 붙이면
-`pnpm verify`가 대신 막을 수 있다.
+기계 검사(2026-12-01): 시드 문구는 `apps/api/src/common/forbidden-expressions.spec.ts`가 `pnpm verify`에서 검사한다.
+LLM 리뷰 요약 출력은 아직 사람이 점검한다. 그 기능을 만들 때 같은 함수(`findForbiddenExpressions`)로 출력 가드를 건다.
 
 ### 왜 성분 그룹의 아침/저녁을 Boolean이 아니라 권장 시간대 + 사유로 뒀는가
 FR-REC-07을 지키려면 성분 그룹마다 시간대 정보가 필요하다. 요구사항 초안은 `isPhotosensitive`·`isIrritant`

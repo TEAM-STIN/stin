@@ -23,6 +23,7 @@ NestJS 11 + Prisma 7 + PostgreSQL. 루트 [`AGENTS.md`](../../AGENTS.md)를 먼�
    적용하기 전에만 SQL을 손본다
 
 기존 마이그레이션을 수정하거나 삭제하지 않는다. 되돌리려면 새 마이그레이션을 만든다.
+`pnpm verify`의 `check:migrations`가 `origin/main`과 비교해 막는다.
 
 ## 성분·루틴 도메인
 
@@ -47,7 +48,8 @@ Jest. `src/**/*.spec.ts`가 단위, `test/*.e2e-spec.ts`가 E2E.
 ## 로깅
 
 `nestjs-pino`를 쓴다. `console.log`나 Nest 기본 `Logger`를 쓰지 않는다 —
-JSON 구조가 깨져서 `pnpm logs:*`가 읽지 못한다.
+JSON 구조가 깨져서 `pnpm logs:*`가 읽지 못한다. `src`·`test`에서는 ESLint `no-console`이 막는다
+(`prisma/seed.ts` 같은 CLI 스크립트는 예외).
 
 ```ts
 constructor(@InjectPinoLogger(MyService.name) private readonly logger: PinoLogger) {}

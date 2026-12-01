@@ -76,6 +76,7 @@ pnpm logs:tail [n]                         # 최근 n줄 (기본 50)
 ```
 
 `.logs/api.jsonl`을 직접 `cat`하지 않는다. 수만 줄이라 컨텍스트만 쓰고 원인을 놓친다.
+(Claude Code의 Read 도구는 `.claude/settings.json`이 `.logs/`·`.env`를 막는다. Bash `cat`은 막지 못한다.)
 로그는 API 서버가 부팅될 때마다 비워진다.
 
 ## 막혔을 때

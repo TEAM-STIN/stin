@@ -69,7 +69,7 @@
 - **리뷰 정책 구현** — [architecture.md](../../architecture.md) "미해결/보류 사항" 참고
 - **PR 2 진입점 문장** — exec-plan 생략 기준을 규모·위험으로, "막혔을 때"의 범위를 제품·디자인 결정으로 좁히기,
   디자인 토큰 규칙 모순 해소(위 Figma 결정 반영), verify 시점을 실제 훅에 맞추기, "2인 팀" 문구, `git stash` 권장
-- **PR 3 기계 검사 승격** — `permissions.deny`(`.env`·`.logs/`), `no-console`, hex·`dark:` 금지,
+- **PR 3 기계 검사 승격** ([012](012-enforce-doc-rules.md)) — `permissions.deny`(`.env`·`.logs/`), `no-console`, hex·`dark:` 금지,
   금칙어 시드 테스트, 기존 마이그레이션 수정 차단, secret scanning, commitlint `ignores` 정정, allowlist 확대,
   커밋 설명 명사형 검사(`~다`로 끝나면 거부)
 - **PR 4 구조 정리** — `requirements.md` §10 축약·분리, 중복 서술 정리, 앱 README 보일러플레이트,
