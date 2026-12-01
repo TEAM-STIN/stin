@@ -93,9 +93,10 @@ Claude Approvals는 쓸 수 없다.
 PR은 둘로 나눈다. CODEOWNERS는 봇과 독립이라 먼저 머지할 수 있다.
 
 **PR A — CODEOWNERS**
-- [ ] `.github/CODEOWNERS`, `docs/team.md`
-- [ ] 브랜치 보호에서 코드 오너 리뷰 필수 켜기 (필수 승인 수는 0 유지)
+- [x] `.github/CODEOWNERS`, `docs/team.md` — #75
+- [x] 브랜치 보호에서 코드 오너 리뷰 필수 켜기 (필수 승인 수는 0 유지) — 2026-12-01
 - [ ] 테스트 PR로 확인: 필수 승인 0 + 코드 오너 리뷰 필수에서 실제로 막히는지, 작성자 외 1명 승인으로 풀리는지
+      — 이 체크박스를 갱신한 PR(`.github/CODEOWNERS` 포함)로 확인 중
 
 **PR B — 리뷰 봇**
 - [ ] `review-gate` 순수 함수와 테스트 (상태 표의 모든 행)
