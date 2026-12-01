@@ -14,6 +14,8 @@
 /.github/                     @kkyom @UnitarySua0827 @munyeommusang
 /.husky/                      @kkyom @UnitarySua0827 @munyeommusang
 /scripts/check-docs.mjs       @kkyom @UnitarySua0827 @munyeommusang
+# 리뷰 봇 판정 스크립트 — PR 브랜치의 것으로 돌아서, 고치면 봇을 무력화할 수 있다
+/scripts/review-gate*         @kkyom @UnitarySua0827 @munyeommusang
 
 # 에이전트 진입점 — 주 담당 kkyom (기획)
 /AGENTS.md                    @kkyom @UnitarySua0827 @munyeommusang
