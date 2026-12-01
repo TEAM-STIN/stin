@@ -6,7 +6,7 @@ name: Review bot
 # status로 기록하는 이유: pull_request와 pull_request_review는 서로 다른 workflow run이라 check run이
 # 따로 생긴다. status는 같은 context의 마지막 값이 이겨서 승인으로 푼 결과가 확실히 반영된다.
 #
-# 판정 상태와 결정의 "왜": docs/exec-plans/active/017-review-bot-codeowners.md
+# 결정의 "왜": docs/architecture.md "왜 리뷰 봇이 리뷰하지 못하면 막고, 팀원 승인으로만 푸는가"
 # 막혔을 때 푸는 법: docs/workflow.md "리뷰 봇"
 #
 # pull_request_target은 쓰지 않는다 — fork PR이 secret을 받지 못하게. 그 대가로 fork PR은 토큰이

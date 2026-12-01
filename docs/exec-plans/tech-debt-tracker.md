@@ -16,6 +16,9 @@
 |---|---|---|---|
 | 2026-09-10 | api | `postinstall`의 `prisma generate`가 `DATABASE_URL`을 요구해서, `.env` 없이는 `pnpm install`이 실패한다. 지금은 문서와 CI env로 우회 중. 코드 생성에 접속 정보가 필요 없으므로 `prisma.config.ts`에서 기본값을 주는 편이 낫다 | S |
 
+| 2026-12-01 | infra | 리뷰 봇 읽기 금지가 경로 앞부분 일치라 Grep에 `path: /`를 주고 glob으로 `proc/...`를 거르면 피할 가능성이 있다(#78 봇 지적). 토큰은 코멘트 전에 가려지지만 다른 값은 못 막는다. 금지 목록 대신 레포 안만 허용하는 방식 검토 | M |
+| 2026-12-01 | infra | 리뷰 봇 실행의 turn 수·토큰을 기록하지 않아 2주 점검(2026-12-15)에서 상한을 조정할 근거가 없다. finish에서 action `execution_file`의 사용량을 job summary에 남긴다 | S |
+
 크기: S = 30분 이내 · M = 반나절 · L = 하루 이상
 
 ## 해결
