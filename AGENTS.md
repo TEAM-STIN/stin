@@ -27,6 +27,7 @@ DB는 PostgreSQL + Prisma 7. 배포는 AWS EC2 + Nginx + Docker Compose.
 | [docs/testing.md](docs/testing.md) | 테스트를 쓸 때 |
 | [docs/requirements.md](docs/requirements.md) | 기능 범위·용어가 모호할 때 |
 | [docs/business.md](docs/business.md) | 수익 모델·사업 주체·스토어 배포를 다룰 때 |
+| [docs/team.md](docs/team.md) | 영역 담당을 확인하거나 작업·이슈를 배정할 때 |
 | [docs/architecture.md](docs/architecture.md) | 결정의 배경이 필요할 때 / **새 결정을 남길 때** |
 | [docs/design-system.md](docs/design-system.md) | UI를 만들 때 (색·타이포·radius 토큰) |
 | [docs/functional-ingredients.md](docs/functional-ingredients.md) | 성분·추천 로직을 다룰 때 |
