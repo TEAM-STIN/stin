@@ -1,6 +1,6 @@
 ---
 name: ship
-description: 작업 브랜치를 PR로 마무리한다. 커밋 정리, pnpm verify, 코드 리뷰 반영, PR 본문 작성, PR 생성까지. 사람이 /ship(Claude Code) 또는 $ship(Codex)로 부를 때만 쓴다.
+description: 작업 브랜치를 PR로 마무리한다. 커밋 정리, pnpm verify, 코드 리뷰 반영, PR 본문 작성, PR 생성(이미 있으면 갱신)까지. 사람이 /ship(Claude Code) 또는 $ship(Codex)로 부를 때만 쓴다.
 disable-model-invocation: true
 ---
 
@@ -16,6 +16,13 @@ PR을 머지하거나 exec-plan을 completed로 옮기는 일은 하지 않는�
 - 브랜치 규칙은 [AGENTS.md](../../../AGENTS.md) "항상 지키는 규칙" 2번. `main`이면 여기서 멈추고 알린다.
 - `git status`로 커밋하지 않은 변경을 확인한다. 변경을 되돌릴 때의 규칙은
   [docs/workflow.md](../../../docs/workflow.md) "남의 브랜치를 가져올 때 → 지킬 것".
+- 이 작업과 무관한 변경·추적 안 되는 파일은 그대로 둔다. 지우지도, 커밋에 넣지도 않는다.
+  커밋할 때는 `git add -A` 대신 파일을 지정하고, 무엇을 남겨 뒀는지 7단계 보고에 적는다.
+- 이 브랜치로 열린 PR이 이미 있는지 본다. 있으면 5·6단계에서 새로 만들지 않고 그 PR을 고친다.
+
+  ```bash
+  gh pr view --json number,baseRefName,url   # 실패하면 아직 PR 없음
+  ```
 
 ## 1. 계획 확인
 
@@ -62,6 +69,8 @@ git commit                                                  # 훅을 거친다
 ## 5. PR 본문
 
 [.github/pull_request_template.md](../../../.github/pull_request_template.md)를 채운다.
+PR이 이미 있으면 템플릿이 아니라 현재 본문(`gh pr view --json body -q .body`)에서 시작해, 바뀐 부분만 고친다.
+사람이 고쳐 둔 내용을 덮어쓰지 않기 위해서다.
 문체는 [docs/conventions.md](../../../docs/conventions.md) "PR 본문·코멘트는 개조식으로 쓴다"를 따른다.
 
 - "실행 계획"에는 계획 링크나 생략 이유를 적는다.
@@ -75,9 +84,17 @@ git commit                                                  # 훅을 거친다
 
 ```bash
 git push -u origin HEAD                 # 커밋을 다시 썼다면 --force-with-lease
+                                        # 이미 origin과 같으면 건너뛴다
+
+# PR이 없을 때
 gh pr create --base <base> --title "<커밋 제목과 같은 규칙>" --body-file <본문 파일>
+# PR이 이미 있을 때 — gh pr create는 실패한다. 제목은 커밋 제목이 바뀐 경우에만 넘긴다
+gh pr edit <번호> --body-file <본문 파일> [--title "<새 제목>"]
+
 gh pr checks                            # CI 상태
 ```
+
+이미 있는 PR의 base가 2단계에서 고른 base와 다르면 `gh pr edit <번호> --base <base>`로 맞춘다.
 
 ## 7. 보고
 
