@@ -59,6 +59,7 @@
 - [ ] `apps/web/lib/onboarding/*`·`lib/api/*`(순수 TS)와 테스트를 `apps/mobile/lib`으로 옮김. 순수 함수로 유지
 - [ ] 공용 컴포넌트(`app-header`·`step-progress`·`select-card`·버튼·스위치)를 RN으로 작성
 - [ ] 온보딩 3화면과 폼 컴포넌트, 테스트를 RNTL로 작성
+- [ ] 레이아웃: 가로는 flex·퍼센트로 기기 폭을 채움. 360px·430px 기기에서 잘림·과한 여백 없는지 확인
 - [ ] 접근성: Radix가 해주던 역할을 `accessibilityRole`·`accessibilityState`로 대체
 - [ ] iOS·Android에서 끝까지 진행, 웹에서 뜨는지 확인, 스크린샷 첨부
 
@@ -94,6 +95,9 @@
 - **2026-12-01** — `packages/core`(웹·앱 공용 로직 패키지)는 만들지 않는다. 이유: 사용자 화면 코드가 하나라 공유할 상대가 없다.
   로직은 `apps/mobile/lib`의 순수 함수로 두어, 두 번째 소비자(콘텐츠 사이트·관리용 웹)가 생길 때 필요한 만큼만 옮긴다.
 - **2026-12-01** — 앱 디렉터리 이름은 `apps/mobile`.
+- **2026-12-01** — 390px은 디자인 기준 폭, 앱은 기기 폭(360~430px)을 채운다. 글자·간격·radius는 토큰 값 그대로.
+  웹 빌드만 390px 프레임 유지. requirements §1.3·NFR-01과 architecture.md "왜 프론트를 모바일 전용 390px 고정으로 뒀는가"에 반영했다.
+  `docs/design-system.md`의 레이아웃 설명은 앱 토큰을 옮기는 2단계에서 고친다.
 - **2026-12-01** — 테스트는 jest-expo + React Native Testing Library. 이유: Expo가 공식 지원하는 조합이고, Vitest는 React Native
   모듈 변환을 기본 지원하지 않는다. ev-flow 앱에는 테스트가 없었지만 STIN은 동작 변경에 테스트를 요구한다(AGENTS.md 규칙 3).
 - **2026-12-01** — ev-flow에서 옮겨 온 교훈: 나중에 `packages/core`처럼 앱 밖 폴더에서 React 훅을 import하게 되면,
@@ -104,9 +108,7 @@
 
 1. **NativeWind와 Tailwind 버전** (2단계, 기술 결정) — ev-flow는 NativeWind 4 + Tailwind 3을 썼다.
    생성 시점에 NativeWind가 Tailwind 4를 지원하는지 확인하고 정한다.
-2. **앱에서의 390px 고정** (3단계 전, 제품·디자인 결정) — 기기 폭은 360~430px로 다양하다.
-   제안: 디자인 기준 폭은 390px, 앱은 기기 폭을 채움. 확정되면 requirements §1.3과 design-system에 반영.
-3. **카카오 로그인 방식** (인증 구현 전) — 네이티브 SDK 대 브라우저 OAuth + 딥링크 복귀. 백엔드 담당과 함께 정한다.
+2. **카카오 로그인 방식** (인증 구현 전) — 네이티브 SDK 대 브라우저 OAuth + 딥링크 복귀. 백엔드 담당과 함께 정한다.
 
 ## 검증 방법
 
