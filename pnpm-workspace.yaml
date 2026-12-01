@@ -22,3 +22,8 @@ minimumReleaseAgeExclude:
   - '@prisma/adapter-pg@7.10.0'
   - '@prisma/driver-adapter-utils@7.10.0'
   - '@rolldown/binding-openharmony-arm64@1.2.8'
+
+# vite는 vitest·@vitejs/plugin-react의 peer로만 설치돼 Dependabot이 올리지 못함.
+# 보안 패치 하한을 여기서 강제함. 배경은 docs/architecture.md "의존성 overrides".
+overrides:
+  vite: ^8.2.4
