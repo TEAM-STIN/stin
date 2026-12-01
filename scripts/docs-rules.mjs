@@ -62,3 +62,21 @@ export function claudePointerStatus(claudeText) {
   if (claudeText === null) return 'missing';
   return claudeText.replace(/^\uFEFF/, '').trim() === '@AGENTS.md' ? 'ok' : 'not-pointer';
 }
+
+/**
+ * exec-plan 번호 중복을 찾는다. 브랜치 두 개가 동시에 `pnpm new-plan`을 돌리면 같은 번호를 받는다.
+ * 먼저 머지된 쪽이 번호를 갖고, 나중 쪽이 번호를 올려야 한다.
+ * @param {string[]} fileNames active·completed의 파일 이름
+ * @returns {Array<{ number: string, files: string[] }>}
+ */
+export function duplicatePlanNumbers(fileNames) {
+  const byNumber = new Map();
+  for (const f of fileNames) {
+    const m = /^(\d{3})-.+\.md$/.exec(f);
+    if (!m) continue;
+    byNumber.set(m[1], [...(byNumber.get(m[1]) ?? []), f]);
+  }
+  return [...byNumber]
+    .filter(([, files]) => files.length > 1)
+    .map(([number, files]) => ({ number, files: files.sort() }));
+}

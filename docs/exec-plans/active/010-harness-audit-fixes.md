@@ -75,4 +75,4 @@
   커밋 설명 명사형 검사(`~다`로 끝나면 거부)
 - **PR 4 구조 정리** ([013](013-structure-cleanup.md)) — `requirements.md` §10 축약·분리, 중복 서술 정리, 앱 README 보일러플레이트,
   `docs/references/` 빈 체크리스트 닫기, gardening 노이즈(shadcn `ui/`)
-- **PR 5 (선택)** — `/exec-plan`, `/ship` Skill
+- **PR 5** ([014](014-plan-and-ship-tools.md)) — `pnpm new-plan` 스크립트, `/ship` Skill

@@ -21,7 +21,7 @@
 - [ ] `/code-review`로 사전 검토하고 지적을 해소했다
 - [ ] UI를 바꿨다면 브라우저로 직접 확인했다
 - [ ] 결정을 내렸다면 `docs/architecture.md`에 "왜"를 남겼다
-- [ ] 규칙 본문을 포인터 파일(`CLAUDE.md`·`.cursor/rules/`)에 복사하지 않았다
+- [ ] 규칙 본문을 포인터 파일(`CLAUDE.md`·`.cursor/rules/`)이나 Skill(`.agents/skills/`)에 복사하지 않았다
 
 ## 리뷰 포인트
 

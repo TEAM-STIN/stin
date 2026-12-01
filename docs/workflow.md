@@ -11,8 +11,9 @@
 
 여러 단계에 걸치거나 되돌리기 어려운 작업은 exec-plan을 먼저 쓴다.
 
-`docs/exec-plans/active/<번호>-<슬러그>.md`에 [TEMPLATE.md](exec-plans/TEMPLATE.md)를
-복사해서 만든다. 담을 것: 목표 / 변경할 파일 / 체크박스 하위 작업 / 결정 로그.
+`pnpm new-plan <슬러그> "<제목>"`으로 만든다. 다음 번호를 계산해 [TEMPLATE.md](exec-plans/TEMPLATE.md)를
+`docs/exec-plans/active/<번호>-<슬러그>.md`로 복사하고 머리말을 채운다. 담을 것: 목표 / 변경할 파일 /
+체크박스 하위 작업 / 결정 로그. 다른 브랜치와 번호가 겹치면 `check-docs`가 알려준다.
 
 **써야 하는 경우** — 하나라도 해당하면:
 
@@ -100,6 +101,10 @@ PR을 열기 전에 `/code-review`로 스스로 검토하고, 나온 지적을 �
 
 ## 6. PR → 리뷰 → 머지
 
+4~6단계(검증·사전 리뷰·PR 생성)는 `/ship`(Claude Code) 또는 `$ship`(Codex) Skill이 순서대로 실행한다
+([SKILL.md](../.agents/skills/ship/SKILL.md)). Skill은 순서만 담고 규칙은 이 문서와 [conventions.md](conventions.md)를
+가리킨다. 위치와 이유는 [architecture.md](architecture.md)의 "왜 Skill을 .agents/skills에 두고 .claude/skills는 링크로 두는가".
+
 - PR 본문에 exec-plan 링크를 넣는다. 생략했으면 생략 이유를 한 줄 적는다
 - CI 통과가 실질적인 게이트다. 사람 승인은 GitHub이 강제하지 않는다 —
   다른 팀원이 볼 수 있으면 서로 보고, 급하면 CI를 믿고 머지한다
@@ -138,6 +143,8 @@ git switch main && git pull
 - **`pnpm install`을 건너뛰지 않는다.** Git 훅은 `pnpm install` 시점에 설치된다.
   건너뛰면 훅이 없는 채로 작업하게 되고, 커밋이 로컬에서 차단되지 않아
   CI에서만 깨진다
+- 커밋하지 않은 변경이 있을 때 `git reset --hard`·`git checkout .`를 쓰지 않는다. 그 변경까지 사라진다.
+  되돌릴 일이 있으면 파일 단위로 되돌린다(`git checkout -- <파일>`)
 - 브랜치 전환 전에 `git status`로 확인하고, 작업 중이던 변경은 WIP 커밋으로 남긴다.
   `git stash`는 모든 worktree가 하나의 스택을 공유해서, 병렬 작업 중에는 남의 변경을 꺼낼 수 있다
 - **에이전트 설정 파일은 따로 할 일이 없다.** `AGENTS.md` · `CLAUDE.md` ·
@@ -149,7 +156,7 @@ git switch main && git pull
 
 - CI가 green인가 (`gh pr checks`)
 - exec-plan이 링크돼 있고 실제 변경이 계획과 맞는가. 생략했다면 생략 이유가 §1 기준에 맞는가
-- 규칙 본문을 포인터 파일(`CLAUDE.md`·`.cursor/rules/`)에 복사하지 않았는가
+- 규칙 본문을 포인터 파일(`CLAUDE.md`·`.cursor/rules/`)이나 Skill(`.agents/skills/`)에 복사하지 않았는가
 
 ## 정기 정리
 

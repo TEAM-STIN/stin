@@ -1,0 +1,4 @@
+# Codex 설정. 사람이 $ship으로 부를 때만 실행한다 (PR을 만드는 부작용이 있다).
+# Claude Code는 SKILL.md의 disable-model-invocation: true로 같은 효과를 낸다.
+policy:
+  allow_implicit_invocation: false

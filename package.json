@@ -14,6 +14,7 @@
     "typecheck": "turbo run typecheck",
     "check:docs": "node scripts/check-docs.mjs",
     "check:migrations": "node scripts/check-migrations.mjs",
+    "new-plan": "node scripts/new-plan.mjs",
     "verify": "turbo run lint typecheck test build && node scripts/check-docs.mjs && node scripts/check-migrations.mjs && node --test scripts/*.test.mjs",
     "prepare": "husky",
     "logs:errors": "node scripts/logs.mjs errors",
