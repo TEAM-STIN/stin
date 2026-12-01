@@ -7,7 +7,8 @@ STIN 레포에서 작업하는 모든 에이전트의 진입점이다.
 > ① 컨텍스트는 희소 자원이다 ② 지침이 너무 많으면 지침이 아니다
 > ③ 거대 매뉴얼은 낡은 규칙의 무덤이 된다 ④ 단일 블롭은 기계적 점검이 불가능하다
 >
-> `CLAUDE.md`와 `.cursor/rules/`는 이 파일을 가리키는 포인터다. 규칙 본문을 거기에 복사하지 않는다.
+> Codex는 이 파일을 직접 읽고, Claude Code는 `CLAUDE.md`(이 파일을 가리키는 포인터)로 읽는다.
+> 규칙 본문을 `CLAUDE.md`나 Skill에 복사하지 않는다.
 
 ## 프로젝트
 
@@ -34,7 +35,8 @@ DB는 PostgreSQL + Prisma 7. 배포는 AWS EC2 + Nginx + Docker Compose.
 | [docs/generated/db-schema.md](docs/generated/db-schema.md) | 데이터 모델을 빠르게 훑을 때 (자동 생성 요약) |
 | [apps/api/prisma/schema.prisma](apps/api/prisma/schema.prisma) | 데이터 모델의 **정본** |
 
-하위 디렉터리에 국소 규칙이 있다 — [apps/web/AGENTS.md](apps/web/AGENTS.md), [apps/api/AGENTS.md](apps/api/AGENTS.md).
+`apps/web`·`apps/api` 파일을 고치기 전에 그 폴더의 AGENTS.md를 먼저 읽는다 — [apps/web/AGENTS.md](apps/web/AGENTS.md),
+[apps/api/AGENTS.md](apps/api/AGENTS.md). Codex는 실행한 폴더까지의 AGENTS.md만 자동으로 읽는다.
 
 ## 항상 지키는 규칙
 

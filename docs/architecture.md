@@ -230,6 +230,25 @@ Claude Code는 `.claude/skills/`, Codex는 `.agents/skills/`를 읽는다. 둘 �
   `pnpm new-plan`으로 만들었다. 스크립트는 Cursor와 사람도 쓸 수 있고 테스트할 수 있다.
 
 Cursor는 이 Skill을 쓰지 못한다. Cursor 사용자는 workflow.md 4~6단계를 직접 따른다.
+→ **같은 날 Cursor 지원을 뺌.** 아래 "왜 Cursor 지원을 뺐는가".
+
+### 왜 Cursor 지원을 뺐는가 (2026-12-01)
+
+처음(2026-09-10)에는 Claude Code와 Cursor를 함께 쓰는 전제로 `.cursor/rules/stin.mdc` 포인터를 두었다
+([001](exec-plans/completed/001-harness-engineering.md) "확정된 전제"). 2026-12-01에 이 전제를 없앴다.
+팀이 쓰는 에이전트는 Claude Code와 GPT(Codex)다.
+
+- `.cursor/rules/`를 지웠다. 쓰지 않는 도구의 포인터는 규칙을 바꿀 때마다 함께 고쳐야 하는 파일만 늘린다.
+- 규칙의 정본은 그대로 `AGENTS.md`다. Codex가 직접 읽고, Claude Code는 `CLAUDE.md`(`@AGENTS.md`)로 읽는다.
+- Skill은 두 도구가 함께 쓰는 위치(`.agents/skills/`)에 둔다. 위 "왜 Skill을 .agents/skills에 두고…" 참고.
+
+두 도구는 하위 폴더 규칙을 읽는 시점이 다르다. Claude Code는 `apps/api` 파일을 열 때 `apps/api/CLAUDE.md`를 통해
+읽는다. Codex는 시작할 때 루트부터 실행한 폴더까지의 `AGENTS.md`만 읽어서, 루트에서 켜면 `apps/api/AGENTS.md`가 빠진다
+(learn.chatgpt.com "AGENTS.md" 문서, 2026-12-01 확인). 그래서 루트 `AGENTS.md`가 "고치기 전에 그 폴더의 AGENTS.md를
+먼저 읽는다"고 행동으로 지시한다.
+
+다른 에이전트 도구를 다시 들이면 그 도구가 `AGENTS.md`를 직접 읽는지 먼저 확인한다. 읽지 못하면 본문 없는
+포인터 파일 하나만 두고, check-docs가 포인터인지 검사하게 한다.
 
 ## 추천 엔진 처리 흐름
 
