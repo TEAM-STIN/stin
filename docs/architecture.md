@@ -231,7 +231,9 @@ API 키 별도 결제를 피하려고 골랐다. CodeRabbit은 public 레포 무
   경우를 대비해, 코멘트를 올리기 전에 토큰 값과 토큰 형태의 문자열을 가린다
 - **판정 스크립트도 코드 오너 대상이다.** `pull_request` workflow는 PR 브랜치의 파일로 돈다. 그래서
   `.github/`와 `scripts/review-gate*`를 고치면 봇을 무력화할 수 있다. 이 경로는 CODEOWNERS로 다른 팀원의 승인을 받는다.
-  `pull_request_target`은 fork PR에 secret을 넘기게 되므로 쓰지 않는다. 그 대가로 fork PR은 지원하지 않는다
+  `pull_request_target`은 fork PR에 secret을 넘기게 되므로 쓰지 않는다. 그 대가로 fork PR은 지원하지 않는다.
+  판정 기억(봇 코멘트의 마커)은 "`github-actions[bot]`으로 PR 코멘트를 쓰는 workflow는 review-bot 하나뿐"이라는
+  전제에 기댄다. 다른 workflow에 `pull-requests: write`를 줄 때는 이 전제를 다시 본다
 
 세부 설계와 관찰·점검 일정: [exec-plan 017](exec-plans/active/017-review-bot-codeowners.md).
 

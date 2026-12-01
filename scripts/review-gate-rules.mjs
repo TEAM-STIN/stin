@@ -149,6 +149,17 @@ export function judge({ outcome, structuredOutput }) {
 }
 
 /**
+ * 같은 diff에 이미 차단 판정이 있으면, 재리뷰가 실패(리뷰 불가)해도 차단을 유지한다.
+ * 그러지 않으면 "차단 → 재실행 → 봇 실패 → 승인"으로 차단이 승인에 풀린다.
+ */
+export function keepBlocked(verdict, prev, patchId) {
+  if (verdict.state === 'unreviewable' && prev?.state === 'blocked' && prev.patchId === patchId) {
+    return { state: 'blocked', reason: null, findings: [], keptFromPrevious: true };
+  }
+  return verdict;
+}
+
+/**
  * 리뷰 불가를 풀 수 있는 승인자. 사용자별 마지막 유효 리뷰가 APPROVED이고, 작성자가 아니고,
  * write 이상 권한이 있고, 승인한 커밋의 diff patch-id가 지금과 같아야 한다 (승인 뒤 diff가 바뀌면 무효).
  * COMMENTED는 승인 상태를 바꾸지 않는다. DISMISSED는 승인을 지운다.

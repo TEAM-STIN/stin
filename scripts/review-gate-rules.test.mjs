@@ -6,6 +6,7 @@ import {
   diffFingerprint,
   finalStatus,
   judge,
+  keepBlocked,
   parseMarker,
   parseNumstat,
   planRun,
@@ -182,6 +183,18 @@ describe('judge — 봇 결과를 판정으로', () => {
     assert.deepEqual(judge({ outcome: 'skipped', structuredOutput: '' }).reason, 'bot-failed');
     assert.equal(judge({ outcome: 'success', structuredOutput: '' }).reason, 'bad-output');
     assert.equal(judge({ outcome: 'success', structuredOutput: out({ findings: [] }) }).reason, 'bad-output');
+  });
+});
+
+describe('keepBlocked — 차단은 재리뷰 실패로 풀리지 않는다', () => {
+  const failed = { state: 'unreviewable', reason: 'bot-failed', findings: [] };
+  it('같은 diff가 차단이었으면 리뷰 불가를 차단으로 유지', () => {
+    assert.equal(keepBlocked(failed, { state: 'blocked', patchId: 'P' }, 'P').state, 'blocked');
+  });
+  it('diff가 바뀌었거나 이전이 차단이 아니면 그대로', () => {
+    assert.equal(keepBlocked(failed, { state: 'blocked', patchId: 'OLD' }, 'P').state, 'unreviewable');
+    assert.equal(keepBlocked(failed, { state: 'pass', patchId: 'P' }, 'P').state, 'unreviewable');
+    assert.equal(keepBlocked({ state: 'pass', findings: [] }, { state: 'blocked', patchId: 'P' }, 'P').state, 'pass');
   });
 });
 

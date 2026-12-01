@@ -17,6 +17,7 @@ import {
   diffFingerprint,
   finalStatus,
   judge,
+  keepBlocked,
   parseMarker,
   parseNumstat,
   planRun,
@@ -107,7 +108,7 @@ function plan() {
   mkdirSync('.review-bot', { recursive: true });
   writeFileSync('.review-bot/pr.diff', git('diff', git('merge-base', base, 'HEAD').trim(), 'HEAD'));
   const prompt = readFileSync('.github/review-bot/prompt.md', 'utf8')
-    .replaceAll('{{FILES}}', files.map((f) => `- ${f.path} (+${f.added} −${f.deleted})`).join('\n'));
+    .replaceAll('{{FILES}}', files.map((f) => `${f.path} (+${f.added} −${f.deleted})`).join('\n'));
   const schema = JSON.stringify(JSON.parse(readFileSync('.github/review-bot/schema.json', 'utf8')));
   setOutput('prompt', prompt);
   setOutput(
@@ -118,7 +119,7 @@ function plan() {
       // Bash 없음. 레포 밖(환경변수가 보이는 /proc, runner 임시 폴더 등)은 읽지 못하게 한다.
       // 그래도 새면 finish의 redactSecrets가 마지막으로 가린다
       `--allowedTools "Read,Grep,Glob"`,
-      `--disallowedTools "Bash,Edit,Write,NotebookEdit,WebFetch,WebSearch,Read(//proc/**),Read(//sys/**),Read(//etc/**),Read(//home/runner/work/_temp/**),Read(~/.claude/**),Grep(//proc/**),Grep(//home/runner/work/_temp/**)"`,
+      `--disallowedTools "Bash,Edit,Write,NotebookEdit,WebFetch,WebSearch,Read(//proc/**),Read(//sys/**),Read(//dev/**),Read(//etc/**),Read(//tmp/**),Read(//home/runner/work/_temp/**),Read(~/.claude/**),Grep(//proc/**),Grep(//home/runner/work/_temp/**)"`,
     ].join('\n'),
   );
 }
@@ -179,14 +180,25 @@ function finish() {
     }
   }
 
-  const verdict =
+  const existing = findBotComment();
+  const verdict = keepBlocked(
     info.action === 'review'
       ? judge({ outcome: env.BOT_OUTCOME, structuredOutput: env.STRUCTURED_OUTPUT })
-      : { state: 'unreviewable', reason: info.reason, findings: [] };
+      : { state: 'unreviewable', reason: info.reason, findings: [] },
+    parseMarker(existing?.body),
+    info.patchId,
+  );
+  if (verdict.keptFromPrevious) {
+    // 이전 차단 코멘트(지적 목록)를 그대로 두고 status만 기록한다
+    const status = finalStatus({ state: 'blocked' });
+    setStatus(status);
+    console.log('재리뷰 실패 — 같은 diff의 차단 판정 유지');
+    process.exit(1);
+  }
   const approvers = verdict.state === 'unreviewable' ? collectApprovers(info.patchId) : [];
   const status = finalStatus({ ...verdict, approvers });
   const body = renderComment({ ...verdict, approvers, model: info.model, patchId: info.patchId, lines: info.lines });
-  upsertComment(redactSecrets(body, [env.REDACT_OAUTH, env.GH_TOKEN]), findBotComment());
+  upsertComment(redactSecrets(body, [env.REDACT_OAUTH, env.GH_TOKEN]), existing);
   setStatus(status);
   console.log(`${verdict.state} → ${status.state}: ${status.description}`);
   if (status.state === 'failure') process.exit(1);
