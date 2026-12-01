@@ -42,8 +42,8 @@ CI의 Windows job이 이를 매 PR마다 확인하고, 필수 체크로 걸려 �
 - [x] CI Windows job 추가 (lint·typecheck·test·scripts 테스트)
 - [x] architecture.md·workflow.md 기록
 - [x] CI Windows job 결과 확인 — web 테스트는 통과(타임아웃 재현 안 됨). `commitlint.test.mjs` 8건 실패 → 수정
-- [ ] web 워커 타임아웃 — 팀원 PC 진단 회신 후 판단
-- [ ] 팀원 Windows에서 `pnpm verify` 통과 확인
+- [x] web 워커 타임아웃 진단 — 가용 RAM ~622MB에서 다른 테스트와 겹칠 때만 재현, 단독 실행은 통과. 코드 수정 없음 (아래 결정 로그)
+- [x] 팀원 Windows에서 `pnpm verify` 통과 확인 (137초) · `$ship` 일반 문장에서 자동 실행 안 함 확인
 - [ ] 브랜치 보호 필수 체크에 Windows job 추가 — 사람(admin)
 - [x] `pnpm verify` 통과 (macOS) · CI ubuntu·windows green
 - [ ] 머지 후 completed로 이동
@@ -59,6 +59,9 @@ CI의 Windows job이 이를 매 PR마다 확인하고, 필수 체크로 걸려 �
   bash가 들어 있고 husky 훅도 이미 그걸로 돈다(팀원 확인). 두 벌을 유지할 이유가 없다.
 - **2026-12-01** — `commitlint.test.mjs`는 `node_modules/.bin/commitlint` 대신 `@commitlint/cli/cli.js`를 `node`로 실행.
   이유: Windows의 `.bin`은 `.cmd` 래퍼라 `spawnSync`가 바로 실행하지 못한다(Windows CI에서 8건 실패로 발견).
+- **2026-12-01** — web 워커 타임아웃은 Vitest 설정을 바꾸지 않음. 이유: windows-latest CI와 팀원 PC 단독 실행에서 모두 통과하고,
+  재현은 가용 RAM이 ~622MB일 때 다른 테스트와 겹친 한 번뿐이다. 팀원 PC 측정에서 `--pool=threads`(19초)가 기본 forks(33초)보다
+  빨랐으니, 다시 재현되면 `pool: 'threads'`를 먼저 시도한다.
 
 ## 검증 방법
 
