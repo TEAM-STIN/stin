@@ -2,6 +2,11 @@ packages:
   - "apps/*"
   - "packages/*"
 
+# package.json 스크립트를 OS와 무관하게 sh 문법으로 실행한다.
+# Windows 기본 셸(cmd)은 `${WEB_PORT:-3000}` 같은 문법을 모른다.
+# 배경: docs/architecture.md "왜 Windows를 지원 환경으로 두는가"
+shellEmulator: true
+
 allowBuilds:
   '@prisma/engines': true
   esbuild: true

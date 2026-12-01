@@ -3,14 +3,23 @@
 
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
+import { createRequire } from 'node:module';
 import { dirname, resolve } from 'node:path';
 import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const BIN = resolve(ROOT, 'node_modules/.bin/commitlint');
+// node_modules/.bin/commitlint은 Windows에서 .cmd 래퍼라 spawnSync로 바로 실행할 수 없다.
+// 패키지의 CLI 파일을 지금 돌고 있는 node로 직접 실행해 OS 차이를 없앤다.
+const require = createRequire(import.meta.url);
+const CLI = resolve(dirname(require.resolve('@commitlint/cli/package.json')), 'cli.js');
 
-const lint = (message) => spawnSync(BIN, [], { cwd: ROOT, input: message, encoding: 'utf8' });
+const lint = (message) => {
+  const r = spawnSync(process.execPath, [CLI], { cwd: ROOT, input: message, encoding: 'utf8' });
+  // 실행 자체가 실패하면(파일 없음 등) status가 null이고 원인이 r.error에 있다. 규칙 판정 실패와 섞이지 않게 바로 드러낸다.
+  if (r.error) throw r.error;
+  return r;
+};
 const passes = (message) => lint(message).status === 0;
 /** 실패해야 하는 경우는 종료 코드만 보지 않고 어떤 규칙이 막았는지 확인한다.
  *  설정 파일이 깨져도 종료 코드는 0이 아니므로, 규칙 이름을 봐야 진짜로 그 규칙이 막은 것이다. */

@@ -64,10 +64,12 @@ exec-plan 생성과 PR 마무리가 사람·도구마다 다르지 않게 된다
 - `pnpm new-plan Bad_Slug` → 수정 지침과 함께 실패 (확인함)
 - `docs/exec-plans/active/014-dup.md`를 만들고 `node scripts/check-docs.mjs` → 번호 중복 실패 (확인함)
 - `.claude/skills/ship/SKILL.md`가 링크를 따라 읽힘 (확인함)
-- 새 Claude Code 세션에서 `/ship`, Codex에서 `$ship`이 보이는지 — 사람이 확인
+- 새 Claude Code 세션에서 `/ship`, Codex에서 `$ship`이 보이는지 — 사람이 확인 (2026-12-01 둘 다 확인함)
 
 ## 미결 / 후속
 
-- Windows에서 clone하면 심볼릭 링크가 일반 파일이 될 수 있다(`core.symlinks`). 팀원 환경이 macOS라 지금은 문제없음
+- ~~Windows에서 clone하면 심볼릭 링크가 일반 파일이 될 수 있다(`core.symlinks`). 팀원 환경이 macOS라 지금은 문제없음~~
+  → 전제가 틀림. 2026-12-01 팀원 한 명이 Windows + Codex로 확인됨. Codex는 실제 폴더 `.agents/skills/`를 읽어 영향 없음.
+  Windows 지원은 [016](../active/016-windows-support.md)
 - ~~Cursor는 Skill을 쓰지 못한다. Cursor 사용자는 workflow.md 4~6단계를 직접 따른다~~ → 해소. 같은 날 Cursor 지원을 뺌
   ([architecture.md](../../architecture.md) "왜 Cursor 지원을 뺐는가")
