@@ -34,7 +34,9 @@ components/*            여러 화면이 공유하는 우리 조합 컴포넌트
 components/<feature>/*  특정 화면 전용. 다른 화면에서 필요해지면 승격 검토
 ```
 
-- shadcn 추가는 `pnpm dlx shadcn@latest add <name>`, **PR로 올린다**
+- shadcn 추가는 `pnpm dlx shadcn@latest add <name>`. 쓰는 기능과 같은 PR에 넣어도 된다
+  - 생성 직후 상태를 **별도 커밋**으로 남기고, 토큰 적용 등 수정은 다음 커밋에 한다 (원본과 수정분을 구분하려고)
+  - `components/ui` 밖의 변경(`globals.css`·`package.json`)이 생겼으면 확인한다. `globals.css` 테마 값 추가는 되돌리고 기존 토큰을 쓴다
 - `components.json`(shadcn 설정)은 커밋돼 있다. 로컬에서만 바꾸지 않는다
 - 테마 값(색·radius 등)은 `app/globals.css` 토큰에서만 바꾼다. 컴포넌트 파일에서 덮어쓰지 않는다
 - 아이콘은 `lucide-react`, 기본 `strokeWidth={1.8}`
