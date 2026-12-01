@@ -2,7 +2,10 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { describe, it } from 'node:test';
 import {
+  agentContextPaths,
   countChangedLines,
+  DENIED_PATHS,
+  disallowedTools,
   diffFingerprint,
   finalStatus,
   judge,
@@ -70,6 +73,31 @@ describe('redactSecrets — 공개 코멘트에 올리기 전', () => {
 
   it('평범한 문장은 그대로 둔다', () => {
     assert.equal(redactSecrets('토큰 형태 아님 sk-ant 짧음', ['short']), '토큰 형태 아님 sk-ant 짧음');
+  });
+});
+
+describe('봇 실행 환경 — 심사 기준은 PR이 바꿀 수 없다', () => {
+  it('Read·Grep·Glob 모두 같은 경로를 막고, Bash는 늘 막는다', () => {
+    const arg = disallowedTools().split(',');
+    assert.ok(arg.includes('Bash'));
+    for (const tool of ['Read', 'Grep', 'Glob']) {
+      for (const p of DENIED_PATHS) assert.ok(arg.includes(`${tool}(${p}/**)`), `${tool}(${p}/**)`);
+    }
+  });
+
+  it('에이전트 설정과 모든 CLAUDE.md·AGENTS.md를 되돌리고, PR이 추가한 것도 포함한다', () => {
+    const base = ['AGENTS.md', 'CLAUDE.md', 'apps/web/AGENTS.md', 'apps/web/CLAUDE.md', 'docs/architecture.md'];
+    const head = [...base, 'apps/new/CLAUDE.md', 'apps/new/CLAUDE.local.md', 'docs/AGENTS-guide.md'];
+    assert.deepEqual(agentContextPaths(base, head), [
+      '.claude',
+      '.mcp.json',
+      'AGENTS.md',
+      'CLAUDE.md',
+      'apps/new/CLAUDE.local.md',
+      'apps/new/CLAUDE.md',
+      'apps/web/AGENTS.md',
+      'apps/web/CLAUDE.md',
+    ]);
   });
 });
 

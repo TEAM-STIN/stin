@@ -13,7 +13,9 @@ import { appendFileSync, mkdirSync, readFileSync, rmSync, writeFileSync } from '
 import {
   BOT_LOGIN,
   STATUS_CONTEXT,
+  agentContextPaths,
   countChangedLines,
+  disallowedTools,
   diffFingerprint,
   finalStatus,
   judge,
@@ -108,9 +110,10 @@ function plan() {
   const mergeBase = git('merge-base', base, 'HEAD').trim();
   mkdirSync('.review-bot', { recursive: true });
   writeFileSync('.review-bot/pr.diff', git('diff', mergeBase, 'HEAD'));
-  // Claude Code는 작업 폴더의 .claude/settings.json(hooks = 셸 명령)과 .mcp.json을 읽는다. PR이 넣은 hook은
-  // 도구 제한을 거치지 않고 토큰을 빼낼 수 있으므로, 봇을 돌리기 전에 base 상태로 되돌린다 (diff는 위에서 이미 만듦)
-  for (const path of ['.claude', '.mcp.json']) {
+  // PR이 바꾼 에이전트 설정(hooks)·지침(CLAUDE.md·AGENTS.md)을 base 상태로 되돌린다 (이유: agentContextPaths).
+  // diff는 위에서 이미 만들었으므로 변경 자체는 리뷰된다
+  const tree = (rev) => git('ls-tree', '-r', '--name-only', rev).split('\n').filter(Boolean);
+  for (const path of agentContextPaths(tree(mergeBase), tree('HEAD'))) {
     rmSync(path, { recursive: true, force: true });
     if (git('ls-tree', '--name-only', mergeBase, path).trim()) git('checkout', mergeBase, '--', path);
   }
@@ -127,7 +130,7 @@ function plan() {
       // Bash 없음. 레포 밖(환경변수가 보이는 /proc, runner 임시 폴더 등)은 읽지 못하게 한다.
       // 그래도 새면 finish의 redactSecrets가 마지막으로 가린다
       `--allowedTools "Read,Grep,Glob"`,
-      `--disallowedTools "Bash,Edit,Write,NotebookEdit,WebFetch,WebSearch,Read(//proc/**),Read(//sys/**),Read(//dev/**),Read(//etc/**),Read(//tmp/**),Read(//home/runner/work/_temp/**),Read(~/.claude/**),Grep(//proc/**),Grep(//home/runner/work/_temp/**)"`,
+      `--disallowedTools "${disallowedTools()}"`,
     ].join('\n'),
   );
 }

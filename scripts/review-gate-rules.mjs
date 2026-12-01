@@ -88,6 +88,32 @@ export function redactSecrets(text, known = []) {
     .replace(/\bgithub_pat_\w{20,}/g, '[REDACTED]');
 }
 
+/**
+ * 봇이 읽으면 안 되는 레포 밖 경로 — 환경변수(/proc), runner 임시 폴더(자격 증명), 시스템 파일.
+ * 도구마다 따로 쓰면 어긋나므로(#78 지적) 한 목록에서 Read·Grep·Glob 금지 패턴을 모두 만든다.
+ */
+export const DENIED_PATHS = ['//proc', '//sys', '//dev', '//etc', '//tmp', '//home/runner/work/_temp', '~/.claude'];
+
+export function disallowedTools() {
+  const always = ['Bash', 'Edit', 'Write', 'NotebookEdit', 'WebFetch', 'WebSearch'];
+  return [...always, ...['Read', 'Grep', 'Glob'].flatMap((t) => DENIED_PATHS.map((p) => `${t}(${p}/**)`))].join(',');
+}
+
+const AGENT_FILE = /(^|\/)(CLAUDE|AGENTS)(\.local)?\.md$/;
+
+/**
+ * 봇 실행 전에 base 상태로 되돌릴 경로. PR은 자기를 심사하는 지침을 바꿀 수 없다.
+ * - `.claude/`(hooks = 셸 명령)·`.mcp.json`: 도구 제한을 거치지 않고 명령이 실행된다
+ * - `CLAUDE.md`·`AGENTS.md`: Claude Code가 지침으로 읽는다. `CLAUDE.md`는 `@AGENTS.md` import라 둘 다 필요하다.
+ *   `apps/*\/AGENTS.md`는 코드 오너 대상이 아니어서 여기서 막는다
+ * diff는 되돌리기 전에 만들어 두므로 변경 자체는 리뷰된다. architecture.md는 차단 기준 4번 판단에 PR 쪽이 필요해 두지 않는다.
+ * @param baseFiles·headFiles `git ls-tree -r --name-only` 결과 (PR이 추가한 파일은 지워야 해서 양쪽을 본다)
+ */
+export function agentContextPaths(baseFiles, headFiles) {
+  const docs = [...new Set([...baseFiles, ...headFiles])].filter((f) => AGENT_FILE.test(f)).sort();
+  return ['.claude', '.mcp.json', ...docs];
+}
+
 // ── 마커: 봇 코멘트에 숨겨 둔 "이 patch-id에 대한 봇 판정". 재사용·승인 해제의 근거가 된다 ──
 
 const MARKER_RE = /<!-- review-bot state=(pass|blocked|unreviewable) patch=(\w+) reason=([\w-]*) -->/;
