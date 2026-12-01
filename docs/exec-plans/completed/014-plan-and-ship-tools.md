@@ -1,6 +1,6 @@
 # exec-plan 생성 스크립트와 /ship Skill (PR 5)
 
-- 상태: 진행 중
+- 상태: 완료 — 2026-12-01 #63으로 머지
 - 브랜치: `chore/plan-and-ship-tools`
 - 관련 이슈: 없음
 - 작성일: 2026-12-01
@@ -36,7 +36,8 @@ exec-plan 생성과 PR 마무리가 사람·도구마다 다르지 않게 된다
 - [x] `pnpm verify` 통과
 - [x] `/code-review` 통과
 - [ ] 새 Claude Code 세션에서 `/ship`이 목록에 뜨는지 확인 (이 세션은 시작 때 Skill 목록을 읽었다)
-- [ ] 머지 후 completed로 이동
+      → 머지 시점까지 미확인. [tech-debt-tracker](../tech-debt-tracker.md)로 옮김
+- [x] 머지 후 completed로 이동
 
 ## 결정 로그
 

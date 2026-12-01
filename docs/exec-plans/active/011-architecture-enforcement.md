@@ -39,4 +39,4 @@
 ## 미결 / 후속
 
 - 하드코딩 색상·`dark:`·`no-console`은 레이어가 없어도 걸 수 있다. 착수 조건과 별개로
-  [010](010-harness-audit-fixes.md) 후속(기계 검사 승격)에서 먼저 처리할 수 있다.
+  [010](../completed/010-harness-audit-fixes.md) 후속(기계 검사 승격)에서 먼저 처리할 수 있다.

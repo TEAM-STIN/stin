@@ -1,6 +1,6 @@
 # 규칙 문서 구조 정리 (PR 4)
 
-- 상태: 진행 중
+- 상태: 완료 — 2026-12-01 #62로 머지
 - 브랜치: `docs/structure-cleanup`
 - 관련 이슈: 없음
 - 작성일: 2026-12-01
@@ -39,7 +39,7 @@
 - [x] 앱 README, launch.json
 - [x] 테스트 작성
 - [x] `pnpm verify` 통과
-- [ ] 머지 후 completed로 이동
+- [x] 머지 후 completed로 이동
 
 ## 결정 로그
 

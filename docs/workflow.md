@@ -108,6 +108,11 @@ PR을 열기 전에 `/code-review`로 스스로 검토하고, 나온 지적을 �
 - PR 본문에 exec-plan 링크를 넣는다. 생략했으면 생략 이유를 한 줄 적는다
 - CI 통과가 실질적인 게이트다. 사람 승인은 GitHub이 강제하지 않는다 —
   다른 팀원이 볼 수 있으면 서로 보고, 급하면 CI를 믿고 머지한다
+- 머지는 **merge commit**으로 한다. squash는 쓰지 않는다 — 위에 쌓인 PR이 같은 변경을 다시 보여 주거나 충돌한다
+- 머지하면 GitHub가 브랜치를 자동으로 지운다(`delete_branch_on_merge`). 그 브랜치 위에 쌓인 PR은 base가
+  `main`으로 자동으로 바뀐다. 브랜치를 API(`git/refs`)로 직접 지우지 않는다 — 쌓인 PR이 닫힌다
+- PR 브랜치가 `main`의 최신 커밋을 포함해야 머지된다(브랜치 보호 `strict`). 뒤처졌으면 `gh pr update-branch`로
+  `main`을 반영하고 CI가 다시 통과한 뒤 머지한다
 - 머지 후 exec-plan을 [docs/exec-plans/completed/](exec-plans/completed/)로 옮긴다
 
 ## UI를 바꿨다면
