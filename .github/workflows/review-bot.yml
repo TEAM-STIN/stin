@@ -40,6 +40,8 @@ jobs:
       - uses: actions/checkout@v6
         with:
           ref: ${{ github.event.pull_request.head.sha }}
+          # git 자격 증명을 runner에 남기지 않는다. 이후 단계는 받아 둔 커밋만 쓴다
+          persist-credentials: false
           # diff 지문·줄 수를 base 브랜치와의 merge-base 기준으로 계산한다
           fetch-depth: 0
 

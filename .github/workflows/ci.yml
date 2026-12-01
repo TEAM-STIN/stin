@@ -12,6 +12,11 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
+# 레포 기본값도 read지만 명시한다. 이 workflow는 PR의 테스트 코드를 돌리므로, 토큰에 statuses 쓰기 권한이
+# 생기면 테스트 코드가 리뷰 봇 status(review-bot)를 success로 직접 써서 게이트를 우회할 수 있다
+permissions:
+  contents: read
+
 env:
   # apps/api의 postinstall(prisma generate)이 prisma.config.ts를 읽으면서 이 변수를 요구한다.
   # 실제로 DB에 접속하지는 않는다 — 클라이언트 코드 생성에만 쓰이는 자리표시자다.

@@ -167,6 +167,18 @@ function finish() {
     return;
   }
 
+  // 승인 실행은 plan 이후에 리뷰 실행이 새 판정을 남겼을 수 있다(재실행과 겹칠 때). 그 판정을 덮지 않도록 다시 읽는다
+  if (env.GITHUB_EVENT_NAME === 'pull_request_review' && info.action === 'unreviewable') {
+    const fresh = parseMarker(findBotComment()?.body);
+    if (fresh?.patchId === info.patchId && fresh.state !== 'unreviewable') {
+      const status = finalStatus({ state: fresh.state });
+      setStatus(status);
+      console.log(`plan 이후 봇 판정이 바뀜: ${fresh.state}`);
+      if (status.state === 'failure') process.exit(1);
+      return;
+    }
+  }
+
   const verdict =
     info.action === 'review'
       ? judge({ outcome: env.BOT_OUTCOME, structuredOutput: env.STRUCTURED_OUTPUT })
