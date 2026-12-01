@@ -15,7 +15,26 @@
 | 백엔드·프론트 보조 | 인증, 리뷰·루틴 저장 API, Prisma 조회, 엔진을 API에 연결, 배포, 화면 구현 보조 | `apps/api` (추천 도메인 제외) · 인프라 |
 | AI | 추천 엔진과 성분 데이터 처리, 근거 문장, LLM 기능 | `apps/api`의 추천 도메인 · 성분 매칭 스크립트 |
 
+| 역할 | GitHub 계정 |
+|---|---|
+| 기획·비즈니스·프론트 | `kkyom` |
+| 백엔드·프론트 보조 | `munyeommusang` |
+| AI | `UnitarySua0827` |
+
 영역은 "누가 먼저 책임지는가"이지 "남은 못 고친다"가 아니다. 다른 영역 파일을 고칠 때는 PR에서 그 담당을 리뷰어로 지정한다.
+
+## 코드 오너
+
+민감한 경로는 [`.github/CODEOWNERS`](../.github/CODEOWNERS)로 코드 오너 승인을 받는다. 경로마다 3명 전원이
+오너라서 작성자가 아닌 누구든 승인할 수 있다. 리뷰는 주 담당에게 먼저 요청한다.
+
+| 경로 | 주 담당 |
+|---|---|
+| `apps/api/prisma/migrations/` | `munyeommusang` |
+| `.github/` · `.husky/` · `scripts/check-docs.mjs` | `munyeommusang` |
+| `AGENTS.md` | `kkyom` |
+
+경로를 바꾸면 이 표와 CODEOWNERS를 같이 고친다. 이유는 [exec-plan 017](exec-plans/active/017-review-bot-codeowners.md).
 
 ## AI 담당 작업
 

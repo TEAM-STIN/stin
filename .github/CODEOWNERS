@@ -1,0 +1,19 @@
+# 코드 오너 — 이 경로를 바꾸는 PR은 코드 오너 한 명의 승인이 있어야 머지된다.
+#
+# 경로마다 3명 전원을 둔다. 작성자는 자기 PR을 승인할 수 없으므로, 담당이 한 명이면 그 사람이
+# 작성자이거나 부재일 때 머지가 멈춘다. 실제 효과는 "작성자가 아닌 팀원 한 명의 승인"이다.
+# 주 담당(먼저 리뷰를 요청할 사람)은 각 줄 위 주석과 docs/team.md에 적는다.
+# 왜 이렇게 했는지: docs/exec-plans/active/017-review-bot-codeowners.md, docs/architecture.md
+#
+# 나중 줄이 앞 줄보다 우선한다. 새 경로를 넣을 때 순서에 주의한다.
+
+# DB 마이그레이션 — 주 담당 munyeommusang (백엔드)
+/apps/api/prisma/migrations/  @kkyom @UnitarySua0827 @munyeommusang
+
+# CI·훅·문서 검사 — 주 담당 munyeommusang (배포·인프라). 이 파일(CODEOWNERS)도 여기에 포함된다
+/.github/                     @kkyom @UnitarySua0827 @munyeommusang
+/.husky/                      @kkyom @UnitarySua0827 @munyeommusang
+/scripts/check-docs.mjs       @kkyom @UnitarySua0827 @munyeommusang
+
+# 에이전트 진입점 — 주 담당 kkyom (기획)
+/AGENTS.md                    @kkyom @UnitarySua0827 @munyeommusang
