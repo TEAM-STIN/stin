@@ -36,7 +36,8 @@ DB는 PostgreSQL + Prisma 7. 배포는 AWS EC2 + Nginx + Docker Compose.
 | [docs/generated/db-schema.md](docs/generated/db-schema.md) | 데이터 모델을 빠르게 훑을 때 (자동 생성 요약) |
 | [apps/api/prisma/schema.prisma](apps/api/prisma/schema.prisma) | 데이터 모델의 **정본** |
 
-하위 디렉터리에 국소 규칙이 있다 — [apps/web/AGENTS.md](apps/web/AGENTS.md), [apps/api/AGENTS.md](apps/api/AGENTS.md).
+`apps/web`·`apps/api` 파일을 고치기 전에 그 폴더의 AGENTS.md를 먼저 읽는다 — [apps/web/AGENTS.md](apps/web/AGENTS.md),
+[apps/api/AGENTS.md](apps/api/AGENTS.md). Codex는 실행한 폴더까지의 AGENTS.md만 자동으로 읽는다.
 
 ## 항상 지키는 규칙
 
