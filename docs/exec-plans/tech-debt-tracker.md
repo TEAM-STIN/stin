@@ -14,7 +14,7 @@
 
 | 발견일 | 영역 | 내용 | 크기 |
 |---|---|---|---|
-| 2026-12-01 | infra | 새 세션에서 `/ship`(Claude Code)·`$ship`(Codex)이 Skill 목록에 뜨는지 아직 확인하지 않았다. 만든 세션은 시작할 때 목록을 읽어서 확인할 수 없었다([014](completed/014-plan-and-ship-tools.md)). 확인하면 이 행을 해결로 옮긴다 | S |
+| 2026-12-01 | infra | 새 세션에서 `$ship`(Codex)이 Skill 목록에 뜨는지 아직 확인하지 않았다. Claude Code의 `/ship`은 확인함([014](completed/014-plan-and-ship-tools.md)). 확인하면 이 행을 해결로 옮긴다 | S |
 | 2026-09-10 | api | `postinstall`의 `prisma generate`가 `DATABASE_URL`을 요구해서, `.env` 없이는 `pnpm install`이 실패한다. 지금은 문서와 CI env로 우회 중. 코드 생성에 접속 정보가 필요 없으므로 `prisma.config.ts`에서 기본값을 주는 편이 낫다 | S |
 
 크기: S = 30분 이내 · M = 반나절 · L = 하루 이상
@@ -23,6 +23,7 @@
 
 | 발견일 | 해결일 | 내용 |
 |---|---|---|
+| 2026-12-01 | 2026-12-01 | 새 세션에서 `/ship`(Claude Code)이 Skill 목록에 뜨는지 확인하지 못했다([014](completed/014-plan-and-ship-tools.md)). 새 세션에서 목록 노출을 확인 |
 | 2026-09-10 | 2026-09-10 | `main.ts`의 기본 포트가 3000이라 README(3001)·`apps/web`과 충돌했다. 3001로 맞추고 `.env.example`에 `PORT`를 명시 |
 | 2026-09-10 | 2026-09-10 | `api`의 `lint`가 `eslint --fix`라 검증이 아니라 자동 수정이었다. `--fix`를 `lint:fix`로 분리하고 `--max-warnings 0`을 걸었다. 켜자마자 `prisma.service.ts`의 Prettier 위반 2건이 드러나 함께 교정 |
 | 2026-09-10 | 2026-09-10 | `apps/web`에 테스트 러너가 없어 `pnpm test`가 무조건 통과했다. Vitest + Testing Library 도입 |
