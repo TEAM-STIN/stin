@@ -330,6 +330,26 @@ push protection에 막히면 커밋에서 비밀값을 빼고 다시 push한다.
   컴포넌트는 `globals.css`에 CSS 변수를 넣을 수 있다. 이건 "테마 값은 `globals.css` 토큰에서만 바꾼다" 규칙과
   충돌하므로 확인하고 되돌린다.
 
+### 왜 Windows를 지원 환경으로 두는가 (2026-12-01)
+
+팀원 한 명이 Windows에서 작업한다(에이전트는 Codex). 그전까지 레포는 macOS만 전제했고
+([014](exec-plans/completed/014-plan-and-ship-tools.md) 미결), 2026-12-01 확인에서 경로 문자열을 비교하는 테스트가
+Windows에서 깨졌다. 사람이 쓰는 OS에서 `pnpm verify`가 실패하면 게이트가 아니라 장벽이 된다.
+
+- **지원의 정의: Windows에서도 `pnpm install` → `pnpm verify` → PR 생성이 macOS와 같은 절차로 끝난다.**
+  셸은 PowerShell, `.sh` 스크립트와 git 훅은 Git for Windows의 bash로 돈다.
+- **CI가 Windows에서도 lint·typecheck·test를 돈다.** 사람 한 명의 환경에만 맡기면 macOS에서 쓴 코드가 다시 깨진다.
+  빌드·문서·마이그레이션 검사는 OS와 무관해서 ubuntu job만 본다.
+- **줄바꿈은 LF로 고정한다(`.gitattributes`).** Git for Windows의 기본값(`core.autocrlf=true`)이면 CRLF로 체크아웃되어
+  diff 전체가 바뀐 것처럼 보이고 포매터와 다툰다.
+- **package.json 스크립트는 pnpm `shellEmulator`로 돈다.** Windows 기본 셸(cmd)은 `${WEB_PORT:-3000}` 같은
+  sh 문법을 모른다. 의존성(`cross-env` 등) 대신 pnpm 내장 설정 한 줄로 OS 차이를 없앴다.
+- **경로는 문자열로 쓰지 않는다.** 테스트 기대값도 `path.join`·`resolve`로 만든다. `/`를 가정한 정규식이나
+  `not.toContain`은 Windows에서 실패하거나, 더 나쁘게는 항상 통과한다.
+
+Windows 기준의 작업 방법은 [workflow.md](workflow.md) "Windows에서 작업할 때", 남은 일은
+[016](exec-plans/active/016-windows-support.md).
+
 ## 추천 엔진 처리 흐름
 
 ```

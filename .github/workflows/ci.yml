@@ -42,6 +42,28 @@ jobs:
       # 여기서 깨진다면 로컬 훅을 건너뛰었다는 뜻이다.
       - run: pnpm verify
 
+  # Windows 팀원이 있다. macOS·Linux에서만 통과하는 코드(경로 문자열, sh 문법 스크립트)를 여기서 잡는다.
+  # 빌드·문서·마이그레이션 검사는 OS와 무관해서 위 job만 본다.
+  # 배경: docs/architecture.md "왜 Windows를 지원 환경으로 두는가"
+  verify-windows:
+    name: verify (windows)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - run: pnpm exec turbo run lint typecheck test
+
+      - run: node --test scripts/*.test.mjs
+
   commitlint:
     name: commit message
     runs-on: ubuntu-latest

@@ -1,0 +1,4 @@
+# 저장소의 텍스트 파일은 OS와 무관하게 LF로 체크아웃한다.
+# Git for Windows 기본값(core.autocrlf=true)이면 CRLF가 되어 diff가 통째로 바뀌고 포매터와 다툰다.
+# 배경: docs/architecture.md "왜 Windows를 지원 환경으로 두는가"
+* text=auto eol=lf
