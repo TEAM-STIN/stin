@@ -64,7 +64,7 @@ exec-plan 생성과 PR 마무리가 사람·도구마다 다르지 않게 된다
 - `pnpm new-plan Bad_Slug` → 수정 지침과 함께 실패 (확인함)
 - `docs/exec-plans/active/014-dup.md`를 만들고 `node scripts/check-docs.mjs` → 번호 중복 실패 (확인함)
 - `.claude/skills/ship/SKILL.md`가 링크를 따라 읽힘 (확인함)
-- 새 Claude Code 세션에서 `/ship`, Codex에서 `$ship`이 보이는지 — 사람이 확인
+- 새 Claude Code 세션에서 `/ship`, Codex에서 `$ship`이 보이는지 — 사람이 확인 (2026-12-01 둘 다 확인함)
 
 ## 미결 / 후속
 
