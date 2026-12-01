@@ -53,6 +53,8 @@ exec-plan 생성과 PR 마무리가 사람·도구마다 다르지 않게 된다
   기준으로(로컬 `main`이 뒤처지면 남의 변경이 섞인다), 제목의 `$&` 특수 패턴, 작성일 UTC→로컬,
   detached HEAD일 때 브랜치 `HEAD` 기록, 템플릿 링크 보정을 경로 계산과 코드 제외로.
   `check-docs`가 Skill 파일의 링크도 검사하게 함.
+- **2026-12-01** — (후속 PR) Cursor 지원을 뺌. 위 결정의 "Cursor도 쓸 수 있다"는 당시 전제다. 스크립트로 둔 이유(결정적 작업,
+  테스트 가능)는 그대로 유효하다.
 - **2026-12-01** — `/ship`은 머지와 계획 이동을 하지 않음. 이유: 머지는 사람의 결정이고, 계획 이동은 머지 뒤의 일이다.
 
 ## 검증 방법
@@ -66,4 +68,5 @@ exec-plan 생성과 PR 마무리가 사람·도구마다 다르지 않게 된다
 ## 미결 / 후속
 
 - Windows에서 clone하면 심볼릭 링크가 일반 파일이 될 수 있다(`core.symlinks`). 팀원 환경이 macOS라 지금은 문제없음
-- Cursor는 Skill을 쓰지 못한다. Cursor 사용자는 workflow.md 4~6단계를 직접 따른다
+- ~~Cursor는 Skill을 쓰지 못한다. Cursor 사용자는 workflow.md 4~6단계를 직접 따른다~~ → 해소. 같은 날 Cursor 지원을 뺌
+  ([architecture.md](../../architecture.md) "왜 Cursor 지원을 뺐는가")

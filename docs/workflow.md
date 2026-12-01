@@ -148,7 +148,9 @@ git switch main && git pull
 - 브랜치 전환 전에 `git status`로 확인하고, 작업 중이던 변경은 WIP 커밋으로 남긴다.
   `git stash`는 모든 worktree가 하나의 스택을 공유해서, 병렬 작업 중에는 남의 변경을 꺼낼 수 있다
 - **에이전트 설정 파일은 따로 할 일이 없다.** `AGENTS.md` · `CLAUDE.md` ·
-  `.cursor/rules/`는 전부 레포에 커밋되어 있어서 pull하면 그대로 적용된다.
+  `.agents/skills/`, `.claude/skills/`는 전부 레포에 커밋되어 있어서 pull하면 그대로 적용된다.
+  `.claude/skills/<이름>`은 `.agents/skills/<이름>`을 가리키는 심볼릭 링크다. Windows에서는
+  `git config core.symlinks true`로 clone해야 링크가 살아 있다
   작업 규칙을 개인 파일(`CLAUDE.local.md` 등)에 따로 적지 않는다 — 팀과 갈라진다.
   권한 허용 같은 개인 환경 설정(`.claude/settings.local.json`)은 괜찮다
 
@@ -156,7 +158,7 @@ git switch main && git pull
 
 - CI가 green인가 (`gh pr checks`)
 - exec-plan이 링크돼 있고 실제 변경이 계획과 맞는가. 생략했다면 생략 이유가 §1 기준에 맞는가
-- 규칙 본문을 포인터 파일(`CLAUDE.md`·`.cursor/rules/`)이나 Skill(`.agents/skills/`)에 복사하지 않았는가
+- 규칙 본문을 포인터 파일(`CLAUDE.md`)이나 Skill(`.agents/skills/`)에 복사하지 않았는가
 
 ## 정기 정리
 
