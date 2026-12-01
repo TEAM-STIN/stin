@@ -7,7 +7,7 @@ STIN 레포에서 작업하는 모든 에이전트의 진입점이다.
 > ① 컨텍스트는 희소 자원이다 ② 지침이 너무 많으면 지침이 아니다
 > ③ 거대 매뉴얼은 낡은 규칙의 무덤이 된다 ④ 단일 블롭은 기계적 점검이 불가능하다
 >
-> 규칙을 바꿀 때는 **이 파일만** 고친다. `CLAUDE.md`와 `.cursor/rules/`는 포인터일 뿐이다.
+> `CLAUDE.md`와 `.cursor/rules/`는 이 파일을 가리키는 포인터다. 규칙 본문을 거기에 복사하지 않는다.
 
 ## 프로젝트
 
@@ -20,7 +20,7 @@ DB는 PostgreSQL + Prisma 7. 배포는 AWS EC2 + Nginx + Docker Compose.
 
 | 문서 | 읽어야 할 때 |
 |---|---|
-| [docs/golden-rules.md](docs/golden-rules.md) | **코드를 쓰기 전에 항상** |
+| [docs/golden-rules.md](docs/golden-rules.md) | 코드를 쓰기 전에 |
 | [docs/workflow.md](docs/workflow.md) | 작업을 시작할 때 (계획 → 구현 → 검증 → PR) |
 | [docs/conventions.md](docs/conventions.md) | 커밋·브랜치·PR·네이밍이 필요할 때 |
 | [docs/testing.md](docs/testing.md) | 테스트를 쓸 때 |
@@ -37,13 +37,13 @@ DB는 PostgreSQL + Prisma 7. 배포는 AWS EC2 + Nginx + Docker Compose.
 
 ## 항상 지키는 규칙
 
-1. **계획 없이 코드를 쓰지 않는다.** 절차는 [docs/workflow.md](docs/workflow.md).
+1. **여러 단계에 걸치거나 되돌리기 어려운 작업은 exec-plan부터 쓴다.** 기준은 [docs/workflow.md](docs/workflow.md) §1.
 2. **`main`에서 직접 작업하지 않는다.** 브랜치 또는 worktree에서 한다.
    `main`에서는 커밋이 훅에 막힌다.
-3. **구현한 기능에는 테스트를 쓴다.** 기준은 [docs/testing.md](docs/testing.md).
-4. **커밋 전에 `pnpm verify`를 통과시킨다.** 실패하면 커밋하지 않는다.
-   Git 훅이 자동으로 막지만, 훅은 우회 가능하므로 CI가 최종 방어선이다.
-5. **비밀값을 커밋하지 않는다.** `.env`는 절대 스테이징하지 않는다. `.env.example`만 갱신한다.
+3. **동작이 바뀌는 변경에는 테스트를 같은 PR에 넣는다.** 기준과 예외는 [docs/testing.md](docs/testing.md).
+4. **push 전에 `pnpm verify`를 통과시킨다.** 커밋 때는 훅이 린트·타입·테스트를, push 때는
+   verify 전체를 돌린다. `--no-verify`로 우회하지 않는다. 우회해도 CI가 PR에서 다시 막는다.
+5. **비밀값을 커밋하지 않는다.** `.env`는 `.gitignore`가 막으니 `git add -f`로 넘기지 않는다.
 6. **결정을 내렸으면 [docs/architecture.md](docs/architecture.md)에 "왜"를 남긴다.** 코드만 남기지 않는다.
 7. **레포 밖 지식에 의존하지 않는다.** 슬랙·구글독스·외부 시안에만 있는 합의는
    에이전트에게 존재하지 않는 것이다. 근거가 필요하면 먼저 레포로 옮긴다.
@@ -80,11 +80,12 @@ pnpm logs:tail [n]                         # 최근 n줄 (기본 50)
 
 ## 막혔을 때
 
-추측해서 진행하지 말고 멈춘다. 특히:
+코드·문서·로그로 확인할 수 있는 것은 직접 확인하고 진행한다. 사람에게 묻는 것은
+**제품 결정**(요구사항·디자인 값)뿐이다. 답을 기다리는 동안 그 결정과 무관한 작업은 계속한다.
 
-- **요구사항이 갈린다** → [docs/requirements.md](docs/requirements.md) §10 미확정 사항을 먼저
-  확인한다. 거기에도 없으면 사람에게 묻는다.
-- **디자인 값이 문서에 없다** → 임의로 정하지 않는다. 정해지면 `docs/design-system.md`에 추가한다.
-- **프레임워크 API가 기억과 다르다** → 추측 금지. `docs/references/`와 `node_modules/`의 실제
-  타입을 확인한다. Next 16 · Prisma 7 · NestJS 11은 학습 데이터보다 최신이다.
-- **규칙끼리 충돌한다** → 이 파일이 우선한다. 충돌 자체를 사람에게 보고한다.
+- **요구사항이 갈린다** → [docs/requirements.md](docs/requirements.md) §10을 먼저 보고, 없으면 묻는다.
+- **디자인 값이 문서에 없다** → 기존 토큰으로 표현되면 그걸 쓴다. 새 값이 필요하면 묻는다.
+  Figma 시안에만 있는 값은 확정 전이다. 확정되면 `docs/design-system.md`와 토큰에 먼저 추가한다.
+- **프레임워크 API가 기억과 다르다** → 묻지 말고 `docs/references/`와 `node_modules/`의 실제
+  타입을 확인한다. 버전은 각 `package.json`이 정본이다.
+- **규칙끼리 충돌한다** → 이 파일을 따라 진행하고, 충돌은 PR 본문이나 최종 보고에 적는다.
