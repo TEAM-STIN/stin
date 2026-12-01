@@ -24,6 +24,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
+        with:
+          # verify의 마이그레이션 검사가 origin/main과 비교한다. 얕은 클론이면 기준 커밋이 없다.
+          fetch-depth: 0
 
       # packageManager 필드(pnpm@11.x)를 그대로 따른다.
       - uses: pnpm/action-setup@v4
