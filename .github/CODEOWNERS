@@ -19,3 +19,6 @@
 
 # 에이전트 진입점 — 주 담당 kkyom (기획)
 /AGENTS.md                    @kkyom @UnitarySua0827 @munyeommusang
+# 에이전트 설정 — hooks는 셸 명령이라 리뷰 봇·팀원의 에이전트에서 그대로 실행된다. 주 담당 kkyom
+/.claude/                     @kkyom @UnitarySua0827 @munyeommusang
+/.mcp.json                    @kkyom @UnitarySua0827 @munyeommusang

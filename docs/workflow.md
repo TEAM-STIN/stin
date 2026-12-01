@@ -127,9 +127,11 @@ Draft가 아닌 모든 PR을 Claude가 리뷰하고 status `review-bot`과 PR �
 | ⚠️ 리뷰 불가 | 작성자가 아닌 팀원에게 Approve를 받는다. 봇 실행 실패라면 재실행을 먼저 해 본다 |
 
 - 1,200줄 초과로 리뷰 불가가 되면 먼저 PR을 나눈다. 나눌 수 없으면 PR 본문에 이유를 적는다. 승인하는 팀원은 그 이유를 보고 판단한다
-- 승인 뒤 diff가 바뀌면 승인은 무효다. main만 반영한 커밋(`gh pr update-branch`)은 diff가 같아 유지된다
+- 승인 뒤 diff가 바뀌면 승인은 무효다. main만 반영한 커밋(`gh pr update-branch`)은 diff가 같아 유지된다.
+  단 main이 PR이 고친 줄 근처를 바꿨으면 diff가 달라져 다시 리뷰한다
 - 같은 diff는 push해도 다시 리뷰하지 않는다(한도 절약). 다시 리뷰받으려면 Actions에서 **최신 커밋의 `pull_request` 실행을 Re-run**한다.
-  예전 커밋의 실행이나 승인으로 생긴 실행(`pull_request_review`)을 Re-run하면 다시 리뷰하지 않는다
+  예전 커밋의 실행이나 승인으로 생긴 실행(`pull_request_review`)을 Re-run하면 다시 리뷰하지 않는다.
+  재리뷰가 실패하면 통과였던 판정도 리뷰 불가가 된다(차단은 차단으로 남는다)
 - **봇이 고장 나 모든 PR이 막힐 때:** workflow를 고치는 PR은 자기 브랜치의 workflow로 돌아서 고친 버전으로
   통과할 수 있다. 그래도 안 되면 admin이 브랜치 보호에서 `review-bot` 필수 체크를 잠시 뺀다. 뺀 사실과 복구 시각은
   architecture.md에 남긴다

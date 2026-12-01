@@ -9,7 +9,7 @@
 
 import { execFileSync } from 'node:child_process';
 import { createHash, randomUUID } from 'node:crypto';
-import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { appendFileSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import {
   BOT_LOGIN,
   STATUS_CONTEXT,
@@ -105,8 +105,15 @@ function plan() {
 
   setStatus({ state: 'pending', description: `봇 리뷰 중 (${model})` });
   // 봇에게 Bash를 주지 않으려고 diff를 미리 파일로 만든다 (.gitignore 대상)
+  const mergeBase = git('merge-base', base, 'HEAD').trim();
   mkdirSync('.review-bot', { recursive: true });
-  writeFileSync('.review-bot/pr.diff', git('diff', git('merge-base', base, 'HEAD').trim(), 'HEAD'));
+  writeFileSync('.review-bot/pr.diff', git('diff', mergeBase, 'HEAD'));
+  // Claude Code는 작업 폴더의 .claude/settings.json(hooks = 셸 명령)과 .mcp.json을 읽는다. PR이 넣은 hook은
+  // 도구 제한을 거치지 않고 토큰을 빼낼 수 있으므로, 봇을 돌리기 전에 base 상태로 되돌린다 (diff는 위에서 이미 만듦)
+  for (const path of ['.claude', '.mcp.json']) {
+    rmSync(path, { recursive: true, force: true });
+    if (git('ls-tree', '--name-only', mergeBase, path).trim()) git('checkout', mergeBase, '--', path);
+  }
   const prompt = readFileSync('.github/review-bot/prompt.md', 'utf8')
     .replaceAll('{{FILES}}', files.map((f) => `${f.path} (+${f.added} −${f.deleted})`).join('\n'));
   const schema = JSON.stringify(JSON.parse(readFileSync('.github/review-bot/schema.json', 'utf8')));
@@ -114,7 +121,8 @@ function plan() {
   setOutput(
     'claude_args',
     [
-      `--model ${model} --effort medium --max-turns 30`,
+      // 프로젝트 설정(.claude/)을 읽지 않는다. 위에서 base로 되돌린 것과 겹치는 방어
+      `--model ${model} --effort medium --max-turns 30 --setting-sources user`,
       `--json-schema '${schema}'`,
       // Bash 없음. 레포 밖(환경변수가 보이는 /proc, runner 임시 폴더 등)은 읽지 못하게 한다.
       // 그래도 새면 finish의 redactSecrets가 마지막으로 가린다
