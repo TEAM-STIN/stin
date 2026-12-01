@@ -1,11 +1,16 @@
 import { existsSync, mkdtempSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
 import {
   prepareLogFile,
   resolveLogFile,
   truncateIfTooLarge,
 } from './log-destination';
+
+// 경로는 path 모듈로 만들어 비교한다. 문자열로 쓰면 Windows의 `\` 구분자·드라이브 문자에서 깨진다.
+// 이 파일은 apps/api/src/logger/에 있으므로 네 단계 위가 레포 루트다.
+const REPO_ROOT = resolve(__dirname, '../../../..');
+const DEFAULT_LOG_FILE = join(REPO_ROOT, '.logs', 'api.jsonl');
 
 describe('resolveLogFile', () => {
   const original = process.env.LOG_FILE;
@@ -15,20 +20,20 @@ describe('resolveLogFile', () => {
   });
 
   it('LOG_FILE이 있으면 그 경로를 쓴다', () => {
-    process.env.LOG_FILE = '/tmp/custom.jsonl';
-    expect(resolveLogFile()).toBe('/tmp/custom.jsonl');
+    const custom = join(tmpdir(), 'custom.jsonl');
+    process.env.LOG_FILE = custom;
+    expect(resolveLogFile()).toBe(custom);
   });
 
   it.each(['', '   '])('LOG_FILE이 %p면 설정 안 한 것으로 본다', (raw) => {
     process.env.LOG_FILE = raw;
-    expect(resolveLogFile()).toMatch(/\.logs\/api\.jsonl$/);
+    expect(resolveLogFile()).toBe(DEFAULT_LOG_FILE);
   });
 
   it('기본값은 레포 루트의 .logs/api.jsonl이다', () => {
     delete process.env.LOG_FILE;
-    // cwd가 apps/api여도 레포 루트를 찾아야 한다.
-    expect(resolveLogFile()).toMatch(/\.logs\/api\.jsonl$/);
-    expect(resolveLogFile()).not.toContain('apps/api/.logs');
+    // cwd가 apps/api여도 레포 루트를 찾아야 한다. 정확한 경로로 비교해야 apps/api/.logs로 잘못 잡힌 경우를 놓치지 않는다.
+    expect(resolveLogFile()).toBe(DEFAULT_LOG_FILE);
   });
 });
 
@@ -64,6 +69,8 @@ describe('truncateIfTooLarge', () => {
   });
 
   it('없는 파일에는 아무것도 하지 않는다', () => {
-    expect(truncateIfTooLarge('/tmp/없는파일-stin.jsonl')).toBe(false);
+    expect(truncateIfTooLarge(join(tmpdir(), '없는파일-stin.jsonl'))).toBe(
+      false,
+    );
   });
 });
