@@ -288,6 +288,19 @@ CI 대기가 한 번씩 더 든다는 것이다. 바꾸려면 이 항목을 갱�
 
 엔진 입출력 타입은 `packages/types`에 둔다. 구현 전에 두 담당이 합의한다.
 
+### 왜 vite를 의존성 overrides로 올리는가 (2026-12-01)
+
+vite 8.2.2에 보안 경고 6건(Dependabot #43~#45·#47~#49, 최고 high)이 열려 있었다. 패치는 8.2.4부터다.
+vite는 어느 `package.json`에도 없고 `vitest`·`@vitejs/plugin-react`의 peer로만 설치된다. 그래서 Dependabot이
+올릴 매니페스트를 찾지 못해 `security_update_not_possible`로 계속 실패했다.
+
+- **`pnpm-workspace.yaml`의 `overrides`에 `vite: ^8.2.4`를 둔다.** 정확한 버전이 아니라 하한이라, 이후 `pnpm update`로
+  8.x 안에서는 계속 올라간다.
+- **`apps/web`의 devDependency로 직접 선언하지 않은 이유:** 쓰는 코드가 없는 패키지를 직접 의존성으로 들이게 되고,
+  plugin-react·vitest의 peer 범위와 따로 관리해야 한다.
+- **지울 때:** vitest·plugin-react가 패치된 vite를 요구하는 버전으로 올라가면 이 override는 필요 없다.
+  남겨 두면 vite 9로 갈 때 막으므로 그때 지운다.
+
 ## 추천 엔진 처리 흐름
 
 ```
