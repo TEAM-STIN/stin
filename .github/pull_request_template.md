@@ -17,11 +17,11 @@
 ## 검증
 
 - [ ] `pnpm verify` 통과
-- [ ] 구현한 기능에 테스트를 썼다 (`docs/testing.md`)
+- [ ] 동작이 바뀌었다면 테스트를 같은 PR에 넣었다 (`docs/testing.md`)
 - [ ] `/code-review`로 사전 검토하고 지적을 해소했다
 - [ ] UI를 바꿨다면 브라우저로 직접 확인했다
 - [ ] 결정을 내렸다면 `docs/architecture.md`에 "왜"를 남겼다
-- [ ] 규칙을 바꿨다면 `AGENTS.md`만 고쳤다 (포인터 파일에 본문 복사 금지)
+- [ ] 규칙 본문을 포인터 파일(`CLAUDE.md`·`.cursor/rules/`)에 복사하지 않았다
 
 ## 리뷰 포인트
 

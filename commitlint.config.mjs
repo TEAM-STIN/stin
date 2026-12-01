@@ -12,6 +12,7 @@ export default {
     'scope-enum': [2, 'always', ['web', 'api', 'types', 'docs', 'infra', 'deps', 'deps-dev']],
     'header-max-length': [2, 'always', 72],
     // 설명은 한국어로 쓴다. 영어 대소문자 규칙을 적용하지 않는다.
+    // 설명을 명사형으로 끝내는 규칙(conventions.md)은 아직 기계 검사가 없다. 리뷰에서 본다.
     'subject-case': [0],
   },
   // Dependabot이 만드는 커밋은 기계 생성이라 사람용 길이 규칙에서 제외한다.
