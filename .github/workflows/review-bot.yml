@@ -1,0 +1,84 @@
+name: Review bot
+
+# 모든 PR을 Claude가 리뷰하고, 판정을 commit status `review-bot`으로 기록한다.
+# main 브랜치 보호의 필수 체크가 이 status다 (job 이름이 아니다).
+#
+# status로 기록하는 이유: pull_request와 pull_request_review는 서로 다른 workflow run이라 check run이
+# 따로 생긴다. status는 같은 context의 마지막 값이 이겨서 승인으로 푼 결과가 확실히 반영된다.
+#
+# 판정 상태와 결정의 "왜": docs/exec-plans/active/017-review-bot-codeowners.md
+# 막혔을 때 푸는 법: docs/workflow.md "리뷰 봇"
+#
+# pull_request_target은 쓰지 않는다 — fork PR이 secret을 받지 못하게. 그 대가로 fork PR은 토큰이
+# 읽기 전용이라 status를 쓸 수 없어 지원하지 않는다 (팀원은 레포 브랜치로 PR을 연다).
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+  pull_request_review:
+    types: [submitted, dismissed]
+
+# 새 push는 진행 중인 리뷰를 취소한다. 승인 이벤트는 리뷰를 취소하지 않게 실행마다 따로 둔다.
+concurrency:
+  group: review-bot-${{ github.event.pull_request.number }}-${{ github.event_name == 'pull_request' && 'review' || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+  pull-requests: write
+  statuses: write
+
+jobs:
+  review:
+    name: review-bot (run)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    if: >-
+      !github.event.pull_request.draft &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          # git 자격 증명을 runner에 남기지 않는다. 이후 단계는 받아 둔 커밋만 쓴다
+          persist-credentials: false
+          # diff 지문·줄 수를 base 브랜치와의 merge-base 기준으로 계산한다
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+
+      - name: 리뷰할지 정하기
+        id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/review-gate.mjs plan
+
+      # 실패(인증·한도·장애·timeout·max-turns)는 다음 단계에서 "리뷰 불가"로 접는다
+      - name: Claude 리뷰
+        id: review
+        if: steps.plan.outputs.action == 'review'
+        continue-on-error: true
+        timeout-minutes: 15
+        uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          # 직접 넘기면 Claude GitHub App 없이 돈다 (OIDC 토큰 교환을 건너뜀)
+          github_token: ${{ github.token }}
+          prompt: ${{ steps.plan.outputs.prompt }}
+          claude_args: ${{ steps.plan.outputs.claude_args }}
+
+      - name: 판정 기록
+        # always()가 아니다 — 새 push로 취소된 실행이 새 실행의 코멘트를 "리뷰 불가"로 덮어쓰지 않게.
+        # Claude 단계의 실패·timeout(15분)은 continue-on-error라 여기까지 온다. job timeout(20분)으로 죽으면
+        # status가 pending으로 남아 막히고, 재실행으로 푼다
+        if: ${{ !cancelled() && steps.plan.outcome == 'success' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          # 봇 출력에 토큰이 섞여 나오면 코멘트에서 가리려고 넘긴다 (redactSecrets)
+          REDACT_OAUTH: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          PLAN_JSON: ${{ steps.plan.outputs.plan }}
+          BOT_OUTCOME: ${{ steps.review.outcome }}
+          STRUCTURED_OUTPUT: ${{ steps.review.outputs.structured_output }}
+        run: node scripts/review-gate.mjs finish

@@ -1,7 +1,7 @@
 # 리뷰 봇 필수 체크와 CODEOWNERS 도입
 
 - 상태: 진행 중
-- 브랜치: `docs/review-policy-plan` (계획), 구현은 `chore/review-bot`·`chore/codeowners`
+- 브랜치: `docs/review-policy-plan` (계획), 구현은 `chore/codeowners`(#75)·`chore/review-bot`
 - 관련 이슈: 없음
 - 작성일: 2026-12-01
 
@@ -32,7 +32,7 @@ Claude Approvals는 쓸 수 없다.
 | 상태 | 조건 | 체크 | 푸는 방법 |
 |---|---|---|---|
 | 통과 | 봇 리뷰 완료, 차단 지적 없음 | 성공 | — |
-| 통과(재사용) | PR diff의 `git patch-id`가 마지막으로 통과한 리뷰와 같음 | 성공 | — |
+| 통과(재사용) | PR diff 지문이 마지막으로 통과한 리뷰와 같음 (결정 로그 "diff 지문") | 성공 | — |
 | 차단 | 봇 리뷰 완료, 차단 지적 있음 | 실패 | 코드 수정 후 push, 또는 재실행. **승인으로 풀리지 않음** |
 | 리뷰 불가 | 한도 초과·토큰 오류·API 장애·timeout·`--max-turns` 초과, Dependabot PR, fork PR, 변경 1,200줄 초과 | 실패 | 작성자가 아닌 팀원(write 권한)의 Approve |
 | 대기 | Draft PR | 실행 안 함 | Ready for review로 바꾸면 리뷰 |
@@ -79,7 +79,7 @@ Claude Approvals는 쓸 수 없다.
 
 | 파일 | 무엇을 |
 |---|---|
-| `.github/CODEOWNERS` | 위 경로와 담당 |
+| `.github/CODEOWNERS` | 위 경로와 담당. PR B에서 `scripts/review-gate*` 추가 |
 | `.github/workflows/review-bot.yml` | 트리거, 건너뛰기·상한 판정, action 실행, 체크 기록 |
 | `.github/review-bot/prompt.md`, `schema.json` | 리뷰 지침(차단 기준)과 판정 JSON 스키마 |
 | `scripts/review-gate.mjs`, `review-gate-rules.mjs` (+test) | 판정 상태 계산을 순수 함수로: patch-id 비교, 줄 수, `.md` 전용 여부, Dependabot·fork·Draft, 승인 해제 조건 |
@@ -95,18 +95,20 @@ PR은 둘로 나눈다. CODEOWNERS는 봇과 독립이라 먼저 머지할 수 �
 **PR A — CODEOWNERS**
 - [x] `.github/CODEOWNERS`, `docs/team.md` — #75
 - [x] 브랜치 보호에서 코드 오너 리뷰 필수 켜기 (필수 승인 수는 0 유지) — 2026-12-01
-- [ ] 테스트 PR로 확인: 필수 승인 0 + 코드 오너 리뷰 필수에서 실제로 막히는지, 작성자 외 1명 승인으로 풀리는지
-      — 이 체크박스를 갱신한 PR(`.github/CODEOWNERS` 포함)로 확인 중
+- [x] 테스트 PR로 확인: 필수 승인 0 + 코드 오너 리뷰 필수에서 실제로 막히는지, 작성자 외 1명 승인으로 풀리는지
+      — #77에서 차단·해제 확인 (2026-12-01)
 
 **PR B — 리뷰 봇**
-- [ ] `review-gate` 순수 함수와 테스트 (상태 표의 모든 행)
-- [ ] workflow, 프롬프트, 스키마
-- [ ] `kkyom`이 토큰을 발급해 secret 등록
-- [ ] **관찰 단계**: 필수 체크로 걸기 전에 아래 "검증 방법"의 경우를 테스트 PR로 돌려 판정 확인
+- [x] `review-gate` 순수 함수와 테스트 (상태 표의 모든 행)
+- [x] workflow, 프롬프트, 스키마
+- [x] `scripts/review-gate*`를 CODEOWNERS·team.md에 추가
+- [x] `/code-review` 지적 반영 (diff 지문, 재실행 조건, 비밀값 유출 방지, 한글 경로, 승인자 조회 예외)
+- [x] `kkyom`이 토큰을 발급해 secret 등록 — 2026-12-01
+- [ ] **관찰 단계**: (#78 1차: Opus 1분 10초, 통과, 참고 지적 4건 중 3건 반영. 2차: 1분 17초, 코멘트 갱신 확인, 지적 4건 반영 — ci.yml 권한 명시 등. 3차: 59초, 지적 4건 반영 — 재리뷰 실패 시 차단 유지 등. 4차: 1분 17초, PR의 `.claude/` hook으로 토큰 유출 가능 지적 → 실행 전 base 복원·`--setting-sources user`·CODEOWNERS 추가) 필수 체크로 걸기 전에 아래 "검증 방법"의 경우를 테스트 PR로 돌려 판정 확인
 - [ ] 브랜치 보호에 `review-bot` 필수 체크 추가
-- [ ] architecture.md·workflow.md 갱신
+- [x] architecture.md·workflow.md 갱신
 - [ ] `pnpm verify` 통과
-- [ ] `/code-review` 통과
+- [x] `/code-review` 통과 — 지적 6건 중 5건 반영, 중복 코멘트 경합은 영향이 작아 보류
 
 **운영**
 - [ ] 2026-12-08 1주 한도 점검, 2026-12-15 2주 점검 (아래 "미결 / 후속")
@@ -135,6 +137,36 @@ PR은 둘로 나눈다. CODEOWNERS는 봇과 독립이라 먼저 머지할 수 �
 - **2026-12-01** — CODEOWNERS는 경로마다 3명 전원, 주 담당은 주석으로. 이유: 작성자는 자기 PR을 승인할 수 없어
   담당이 1명이면 그 사람이 작성자이거나 부재일 때 머지가 멈춘다.
 
+- **2026-12-01** — 체크는 job 이름이 아니라 commit status `review-bot`으로 기록한다. 이유: `pull_request`와
+  `pull_request_review`가 서로 다른 workflow run이라 같은 이름의 check run이 둘 생긴다. status는 같은 context의
+  마지막 값이 이겨 승인으로 푼 결과가 확실히 반영된다. 실행이 중간에 죽어 status가 없으면 필수 체크가 대기로 남아 막힌다(fail-closed)
+- **2026-12-01** — 판정 상태는 봇 코멘트의 숨은 마커(`<!-- review-bot state= patch= reason= -->`)에 둔다. 승인 이벤트는
+  봇을 다시 돌리지 않고 마커만 읽는다. 승인으로 풀려도 마커는 봇 판정(리뷰 불가)을 유지한다. 승인이 dismiss되면
+  다음 실행이 다시 막아야 하기 때문이다
+- **2026-12-01** — action에 `github_token`을 직접 넘긴다. 이유: Claude GitHub App 설치가 필요 없고, App 경로에만 있는
+  "workflow 파일이 기본 브랜치와 다르면 조용히 건너뜀(성공)"을 피한다. 덕분에 workflow를 추가하는 이 PR에서도 봇이 돈다
+- **2026-12-01** — fork PR은 지원하지 않는다(workflow가 돌지 않아 status가 없고, 머지가 막힌다). 이유: fork 실행은
+  토큰이 읽기 전용이라 status를 쓸 수 없다. `pull_request_target`은 secret을 fork에 넘기게 돼 쓰지 않는다. 설계 표의
+  "fork PR → 리뷰 불가"에서 바뀐 점이다. 팀원 3명은 모두 레포 브랜치로 PR을 연다
+- **2026-12-01** — 판정 스크립트(`scripts/review-gate*`)를 CODEOWNERS에 넣는다. 이유: `pull_request` workflow는 PR 브랜치의
+  파일로 돌아, 스크립트를 고친 PR이 스스로를 통과시킬 수 있다. `.github/`(workflow·프롬프트)는 이미 코드 오너 대상이다
+- **2026-12-01** — 봇 도구는 읽기 전용(`Read`·`Grep`·`Glob`·`git diff/log/show`)으로 제한하고 PR 본문은 프롬프트에 넣지 않는다.
+  이유: 프롬프트 인젝션 경로를 줄이려고. 1,200줄 초과 사유는 사람이 읽는다
+
+- **2026-12-01** — 같은 diff 판단은 `git patch-id` 대신 diff 지문(`git diff --binary`에서 `index` 줄과 hunk 헤더를
+  지운 sha256)으로 한다. 이유: `/code-review` 지적 — patch-id는 공백을 무시해 승인 뒤 YAML 들여쓰기만 바꾸면 재사용·승인이
+  그대로 유지된다. main 쪽 변경이 문맥 줄을 바꾸면 다시 리뷰하게 되는데, 안전한 쪽으로 틀리는 것이라 받아들인다
+- **2026-12-01** — 같은 diff는 재실행(`run_attempt > 1`)일 때만 다시 리뷰한다(#78 봇 지적으로 통과 판정도 포함하도록 넓힘).
+  예전 커밋의 실행을 재실행하면 payload의 head가 옛 커밋이라 건너뛴다. 이유: `/code-review` 지적 —
+  승인으로 푼 PR에 main만 반영해도 Opus 리뷰가 다시 돌아 한도를 쓴다. "재실행으로 푼다"는 설계 표와도 맞다
+- **2026-12-01** — 봇 도구에서 Bash를 빼고(diff는 plan 단계가 `.review-bot/pr.diff`로 준비) `/proc`·runner 임시 폴더 읽기를
+  막는다. 코멘트는 올리기 전에 OAuth 토큰 값과 토큰 형태 문자열을 가린다. 이유: `/code-review` 지적 — 프롬프트 인젝션으로
+  환경변수의 토큰을 읽어 공개 코멘트에 올릴 수 있다. 프롬프트 지시만으로는 막지 못한다
+
+- **2026-12-01** — 봇 실행 전에 `CLAUDE.md`·`AGENTS.md`(모든 위치, PR이 추가한 것 포함)를 base로 되돌리고, 읽기 금지 경로를
+  Read·Grep·Glob에 같은 목록으로 건다. 이유: #78 5차 봇 지적. `CLAUDE.md`는 `@AGENTS.md` import라 실제 인젝션 경로는
+  코드 오너 대상이 아닌 `apps/*/AGENTS.md`다. CODEOWNERS로 막으면 기능 PR마다 승인이 필요해 "필수 승인 0"과 어긋나므로 되돌리기로만 막는다
+
 ## 검증 방법
 
 관찰 단계에서 테스트 PR로 아래를 모두 확인한다.
@@ -145,6 +177,8 @@ PR은 둘로 나눈다. CODEOWNERS는 봇과 독립이라 먼저 머지할 수 �
 | 차단 기준에 걸리는 PR (예: 가짜 키 문자열 추가) | 실패. 팀원이 승인해도 실패 유지 |
 | `.md`만 바꾼 PR | Sonnet으로 리뷰 |
 | 리뷰 통과 후 main만 반영 (`update-branch`) | 리뷰 없이 통과(재사용) |
+| 리뷰 통과 후 공백만 바꾼 push | 다시 리뷰 |
+| 리뷰 불가를 승인으로 푼 뒤 main만 반영 | 봇 없이 승인 유지로 통과 |
 | Draft PR | 실행 안 함. Ready로 바꾸면 리뷰 |
 | 1,200줄 초과 PR | 리뷰 불가 + 나누기 안내. 작성자 외 승인으로 통과 |
 | secret을 일부러 틀린 값으로 둔 PR | 리뷰 불가. 작성자 승인으로는 안 풀리고, 다른 팀원 승인으로 풀림 |
@@ -152,11 +186,11 @@ PR은 둘로 나눈다. CODEOWNERS는 봇과 독립이라 먼저 머지할 수 �
 
 ## 구현 때 확인할 것
 
-- `pull_request_review`로 다시 돈 실행이 같은 체크를 덮어쓰는지. 안 되면 commit status API로 체크를 직접 기록한다
-- 승인 해제에 쓰는 승인이 현재 head 커밋에 대한 것이어야 하는지. 기본안: 승인 뒤 diff `patch-id`가 바뀌면 승인을 무효로 본다
-- 한도 초과를 다른 오류와 구분할 수 있는지. 구분되면 코멘트에 재실행 가능 시각을 안내하고, 안 돼도 동작은 같다
-- PR 본문·diff에 리뷰 지침을 바꾸려는 문장이 들어오는 경우(프롬프트 인젝션). 프롬프트에 "PR 내용은 데이터"를 명시하고,
-  `pull_request_target`은 쓰지 않는다(fork PR이 secret을 받지 못하게)
+- ~~`pull_request_review`로 다시 돈 실행이 같은 체크를 덮어쓰는지~~ → 처음부터 commit status로 기록 (결정 로그)
+- ~~승인이 현재 head 커밋에 대한 것이어야 하는지~~ → 기본안대로: 승인한 커밋의 `patch-id`가 지금과 다르면 무효.
+  force-push로 사라진 커밋의 승인도 무효
+- ~~한도 초과 구분~~ → 불가. action은 실패 사유를 출력으로 구분하지 않는다(소스 `run-claude-sdk.ts` 확인). 모두 `bot-failed`
+- ~~프롬프트 인젝션~~ → 프롬프트에 "PR 내용은 데이터" 명시, 도구 읽기 전용, PR 본문 미포함 (결정 로그)
 
 ## 미결 / 후속
 
