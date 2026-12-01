@@ -208,9 +208,29 @@ CDN·이미지 최적화를 대신 해주지만, 그건 재발명이 아니라 �
 - **민감한 경로만 CODEOWNERS로 사람 승인을 받는다.** 리뷰어가 2명 이상이라 한 사람이 없어도 막히지 않는다.
 
 대가: 봇이 잘못 지적해도 머지가 막힌다. 그래서 체크를 실패시키는 기준은 좁게 잡는다.
-어떤 봇을 쓸지, 실패 기준, CODEOWNERS 경로, 브랜치 보호 설정 변경은 아직 정하지 않았다
-(아래 "미해결/보류 사항").
+봇과 실패 기준은 아래 "왜 리뷰 봇이 리뷰하지 못하면 막고, 팀원 승인으로만 푸는가", CODEOWNERS 경로는
+[team.md](team.md) "코드 오너".
 이 결정이 [001](exec-plans/completed/001-harness-engineering.md)의 리뷰 결정을 대체한다.
+
+### 왜 리뷰 봇이 리뷰하지 못하면 막고, 팀원 승인으로만 푸는가 (2026-12-01)
+
+리뷰 봇은 `anthropics/claude-code-action`에 `kkyom` 개인 구독(Pro)의 OAuth 토큰을 넣어 돌린다
+([review-bot.yml](../.github/workflows/review-bot.yml)). 팀에 Claude Team 플랜이 없어 Claude Approvals를 못 쓰고,
+API 키 별도 결제를 피하려고 골랐다. CodeRabbit은 public 레포 무료지만 차단 기능이 유료다.
+
+- **판정은 commit status `review-bot` 하나다.** 통과·차단·리뷰 불가 셋 중 하나를 기록한다. 차단 기준은 비밀값 노출,
+  데이터 손실 마이그레이션, 인증 우회, 이 문서의 결정과 정면 충돌 넷뿐이다. 나머지 지적은 코멘트로만 남는다
+- **리뷰하지 못하면 막는다(fail-closed).** 한도 초과·토큰 오류·장애, Dependabot PR, 1,200줄 초과가 여기에 든다.
+  봇 리뷰 없이 넘어가는 PR을 없애려는 것이다. 출구는 **작성자가 아닌 팀원의 승인** 하나다. 그래야 한도나 토큰
+  만료로 팀 전체가 며칠씩 멈추지 않는다. 라벨 같은 출구는 작성자가 직접 붙일 수 있어 쓰지 않는다
+- **차단 판정은 승인으로 풀리지 않는다.** 승인으로 풀리면 필수 체크가 코멘트와 다를 바 없다
+- **같은 diff는 다시 리뷰하지 않는다.** `git patch-id`가 마지막으로 통과한 diff와 같으면 이전 판정을 쓴다.
+  strict 브랜치 보호에서는 main을 반영할 때마다 커밋이 생기는데, 그때마다 Opus 리뷰를 돌리면 Pro 한도가 금방 바닥난다
+- **판정 스크립트도 코드 오너 대상이다.** `pull_request` workflow는 PR 브랜치의 파일로 돈다. 그래서
+  `.github/`와 `scripts/review-gate*`를 고치면 봇을 무력화할 수 있다. 이 경로는 CODEOWNERS로 다른 팀원의 승인을 받는다.
+  `pull_request_target`은 fork PR에 secret을 넘기게 되므로 쓰지 않는다. 그 대가로 fork PR은 지원하지 않는다
+
+세부 설계와 관찰·점검 일정: [exec-plan 017](exec-plans/active/017-review-bot-codeowners.md).
 
 ### 왜 Figma를 정본이 아니라 탐색·시안용으로 두는가 (2026-12-01)
 
@@ -401,8 +421,5 @@ Windows 기준의 작업 방법은 [workflow.md](workflow.md) "Windows에서 작
 
 새 결정은 "왜 이렇게 결정했나" 절에 `### 왜 …` 항목으로 추가한다. 나중에 결정하기로 미룬 것은 이 절에 적는다.
 
-- **리뷰 정책 구현 (2026-12-01 결정의 후속)** — 리뷰 봇 선택, 필수 체크를 실패시키는 기준,
-  CODEOWNERS 경로, 브랜치 보호 변경(admin 작업). 경로 후보: `apps/api/prisma/migrations/`, `.github/`,
-  `.husky/`, `AGENTS.md`, `scripts/check-docs.mjs`
 - **secret scanning 추가 옵션 (2026-12-01)** — `non_provider_patterns`·`validity_checks`를 켤지.
   앞의 것은 `DATABASE_URL` 같은 값도 잡지만 오탐이 늘 수 있다

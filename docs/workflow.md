@@ -106,14 +106,31 @@ PR을 열기 전에 `/code-review`로 스스로 검토하고, 나온 지적을 �
 가리킨다. 위치와 이유는 [architecture.md](architecture.md)의 "왜 Skill을 .agents/skills에 두고 .claude/skills는 링크로 두는가".
 
 - PR 본문에 exec-plan 링크를 넣는다. 생략했으면 생략 이유를 한 줄 적는다
-- CI 통과가 실질적인 게이트다. 사람 승인은 GitHub이 강제하지 않는다 —
-  다른 팀원이 볼 수 있으면 서로 보고, 급하면 CI를 믿고 머지한다
+- CI와 리뷰 봇(아래)이 실질적인 게이트다. 사람 승인은 민감 경로([team.md](team.md) "코드 오너")에만 필요하다.
+  다른 팀원이 볼 수 있으면 서로 보고, 급하면 게이트를 믿고 머지한다
 - 머지는 **merge commit**으로 한다. squash는 쓰지 않는다 — 위에 쌓인 PR이 같은 변경을 다시 보여 주거나 충돌한다
 - 머지하면 GitHub가 브랜치를 자동으로 지운다(`delete_branch_on_merge`). 그 브랜치 위에 쌓인 PR은 base가
   `main`으로 자동으로 바뀐다. 브랜치를 API(`git/refs`)로 직접 지우지 않는다 — 쌓인 PR이 닫힌다
 - PR 브랜치가 `main`의 최신 커밋을 포함해야 머지된다(브랜치 보호 `strict`). 뒤처졌으면 `gh pr update-branch`로
   `main`을 반영하고 CI가 다시 통과한 뒤 머지한다
 - 머지 후 exec-plan을 [docs/exec-plans/completed/](exec-plans/completed/)로 옮긴다
+
+### 리뷰 봇
+
+Draft가 아닌 모든 PR을 Claude가 리뷰하고 status `review-bot`과 PR 코멘트를 남긴다. 이유는
+[architecture.md](architecture.md) "왜 리뷰 봇이 리뷰하지 못하면 막고, 팀원 승인으로만 푸는가".
+
+| 결과 | 푸는 법 |
+|---|---|
+| ✅ 통과 | — 참고 지적은 머지를 막지 않는다 |
+| ⛔ 차단 | 차단 지적을 고쳐 push한다. 오탐이면 Actions에서 재실행한다. **승인으로는 풀리지 않는다** |
+| ⚠️ 리뷰 불가 | 작성자가 아닌 팀원에게 Approve를 받는다. 봇 실행 실패라면 재실행을 먼저 해 본다 |
+
+- 1,200줄 초과로 리뷰 불가가 되면 먼저 PR을 나눈다. 나눌 수 없으면 PR 본문에 이유를 적는다. 승인하는 팀원은 그 이유를 보고 판단한다
+- 승인 뒤 diff가 바뀌면 승인은 무효다. main만 반영한 커밋(`gh pr update-branch`)은 diff가 같아 유지된다
+- **봇이 고장 나 모든 PR이 막힐 때:** workflow를 고치는 PR은 자기 브랜치의 workflow로 돌아서 고친 버전으로
+  통과할 수 있다. 그래도 안 되면 admin이 브랜치 보호에서 `review-bot` 필수 체크를 잠시 뺀다. 뺀 사실과 복구 시각은
+  architecture.md에 남긴다
 
 ## UI를 바꿨다면
 
