@@ -236,9 +236,10 @@ API 키 별도 결제를 피하려고 골랐다. CodeRabbit은 public 레포 무
   하려는 것이다. `apps/*/AGENTS.md`는 기능 PR마다 바뀌어 CODEOWNERS에 넣지 않는다.
   `pull_request_target`은 fork PR에 secret을 넘기게 되므로 쓰지 않는다. 그 대가로 fork PR은 지원하지 않는다.
   판정 기억(봇 코멘트의 마커)은 "`github-actions[bot]`으로 PR 코멘트를 쓰는 workflow는 review-bot 하나뿐"이라는
-  전제에 기댄다. 다른 workflow에 `pull-requests: write`를 줄 때는 이 전제를 다시 본다
+  전제에 기댄다. 다른 workflow에 `pull-requests: write`나 `issues: write`를 줄 때는 이 전제를 다시 본다.
+  `gardening.yml`(`issues: write`)은 `workflow_dispatch`로 아무 브랜치에서나 돌릴 수 있지만, 그럴 수 있는 사람은 이미 admin이다
 
-세부 설계와 관찰·점검 일정: [exec-plan 017](exec-plans/active/017-review-bot-codeowners.md).
+세부 설계와 관찰·점검 일정: [exec-plan 017](exec-plans/completed/017-review-bot-codeowners.md).
 
 ### 왜 Figma를 정본이 아니라 탐색·시안용으로 두는가 (2026-12-01)
 
@@ -429,5 +430,8 @@ Windows 기준의 작업 방법은 [workflow.md](workflow.md) "Windows에서 작
 
 새 결정은 "왜 이렇게 결정했나" 절에 `### 왜 …` 항목으로 추가한다. 나중에 결정하기로 미룬 것은 이 절에 적는다.
 
+- **리뷰 봇 운영 점검 (2026-12-01 도입의 후속)** — 2026-12-08: Pro 한도 사용량(도입 PR #78에서 Opus 6회 사용).
+  2026-12-15: 실행·건너뛴 횟수, 리뷰 시간·turn 수(timeout 20분·`--max-turns 30` 조정), 한도로 막힌 횟수(1회라도 있으면
+  경로별 모델 선택 — 마이그레이션·인증·`.github/`만 Opus — 검토), 오탐 횟수(차단 기준 문구 수정), 승인으로 푼 횟수와 사유
 - **secret scanning 추가 옵션 (2026-12-01)** — `non_provider_patterns`·`validity_checks`를 켤지.
   앞의 것은 `DATABASE_URL` 같은 값도 잡지만 오탐이 늘 수 있다

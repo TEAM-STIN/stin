@@ -1,5 +1,5 @@
 // review-gate의 판정 로직. 순수 함수만 둔다 (docs-rules.mjs·migration-rules.mjs와 같은 이유).
-// 판정 상태 표와 결정의 "왜": docs/exec-plans/active/017-review-bot-codeowners.md "설계"
+// 결정의 "왜": docs/architecture.md "왜 리뷰 봇이 리뷰하지 못하면 막고, 팀원 승인으로만 푸는가" (판정 상태 표는 거기서 링크한 exec-plan)
 //
 // 흐름: plan(리뷰를 돌릴지 정함) → [claude-code-action] → finish(판정·승인 해제·status 기록)
 

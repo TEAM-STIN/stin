@@ -34,7 +34,7 @@
 | `.github/` · `.husky/` · `scripts/check-docs.mjs` · `scripts/review-gate*` | `munyeommusang` |
 | `AGENTS.md` · `.claude/` · `.mcp.json` | `kkyom` |
 
-경로를 바꾸면 이 표와 CODEOWNERS를 같이 고친다. 이유는 [exec-plan 017](exec-plans/active/017-review-bot-codeowners.md).
+경로를 바꾸면 이 표와 CODEOWNERS를 같이 고친다. 이유는 [exec-plan 017](exec-plans/completed/017-review-bot-codeowners.md).
 
 ## AI 담당 작업
 
