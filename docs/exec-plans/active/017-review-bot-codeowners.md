@@ -104,7 +104,7 @@ PR은 둘로 나눈다. CODEOWNERS는 봇과 독립이라 먼저 머지할 수 �
 - [x] `scripts/review-gate*`를 CODEOWNERS·team.md에 추가
 - [x] `/code-review` 지적 반영 (diff 지문, 재실행 조건, 비밀값 유출 방지, 한글 경로, 승인자 조회 예외)
 - [x] `kkyom`이 토큰을 발급해 secret 등록 — 2026-12-01
-- [ ] **관찰 단계**: 필수 체크로 걸기 전에 아래 "검증 방법"의 경우를 테스트 PR로 돌려 판정 확인
+- [ ] **관찰 단계**: (#78 첫 실행: Opus 1분 10초, 통과, 참고 지적 4건 중 3건 반영) 필수 체크로 걸기 전에 아래 "검증 방법"의 경우를 테스트 PR로 돌려 판정 확인
 - [ ] 브랜치 보호에 `review-bot` 필수 체크 추가
 - [x] architecture.md·workflow.md 갱신
 - [ ] `pnpm verify` 통과
@@ -156,7 +156,8 @@ PR은 둘로 나눈다. CODEOWNERS는 봇과 독립이라 먼저 머지할 수 �
 - **2026-12-01** — 같은 diff 판단은 `git patch-id` 대신 diff 지문(`git diff --binary`에서 `index` 줄과 hunk 헤더를
   지운 sha256)으로 한다. 이유: `/code-review` 지적 — patch-id는 공백을 무시해 승인 뒤 YAML 들여쓰기만 바꾸면 재사용·승인이
   그대로 유지된다. main 쪽 변경이 문맥 줄을 바꾸면 다시 리뷰하게 되는데, 안전한 쪽으로 틀리는 것이라 받아들인다
-- **2026-12-01** — 차단·리뷰 불가였던 같은 diff는 재실행(`run_attempt > 1`)일 때만 다시 리뷰한다. 이유: `/code-review` 지적 —
+- **2026-12-01** — 같은 diff는 재실행(`run_attempt > 1`)일 때만 다시 리뷰한다(#78 봇 지적으로 통과 판정도 포함하도록 넓힘).
+  예전 커밋의 실행을 재실행하면 payload의 head가 옛 커밋이라 건너뛴다. 이유: `/code-review` 지적 —
   승인으로 푼 PR에 main만 반영해도 Opus 리뷰가 다시 돌아 한도를 쓴다. "재실행으로 푼다"는 설계 표와도 맞다
 - **2026-12-01** — 봇 도구에서 Bash를 빼고(diff는 plan 단계가 `.review-bot/pr.diff`로 준비) `/proc`·runner 임시 폴더 읽기를
   막는다. 코멘트는 올리기 전에 OAuth 토큰 값과 토큰 형태 문자열을 가린다. 이유: `/code-review` 지적 — 프롬프트 인젝션으로

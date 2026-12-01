@@ -119,6 +119,10 @@ describe('planRun — 이번 실행에서 할 일', () => {
     });
   });
 
+  it('재실행이면 통과했던 diff도 다시 리뷰한다', () => {
+    assert.deepEqual(planRun({ event: 'pull_request', rerun: true, marker: pass, patchId: 'P' }), { action: 'review' });
+  });
+
   it('차단 — 재실행이면 다시 리뷰하고, main만 반영한 push·승인 이벤트로는 풀리지 않는다', () => {
     assert.deepEqual(planRun({ event: 'pull_request', rerun: true, marker: blocked, patchId: 'P' }), { action: 'review' });
     assert.deepEqual(planRun({ event: 'pull_request', marker: blocked, patchId: 'P' }), {

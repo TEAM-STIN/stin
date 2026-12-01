@@ -74,6 +74,15 @@ function upsertComment(body, existing) {
 }
 
 function plan() {
+  // 예전 실행을 Re-run하면 이벤트 payload(head sha)는 그때 그대로다. 옛 커밋을 리뷰하고 옛 커밋에 status를
+  // 쓰게 되므로, 현재 head가 아니면 아무것도 하지 않는다. 최신 커밋의 실행을 재실행해야 한다
+  const currentHead = gh('api', `repos/${repo}/pulls/${pr.number}`, '--jq', '.head.sha').trim();
+  if (currentHead !== pr.head.sha) {
+    console.log(`이 실행의 커밋(${pr.head.sha.slice(0, 7)})이 PR의 최신 커밋(${currentHead.slice(0, 7)})이 아님 — 건너뜀`);
+    setOutput('plan', JSON.stringify({ action: 'wait' }));
+    setOutput('action', 'wait');
+    return;
+  }
   const files = parseNumstat(git('diff', '--numstat', '--no-renames', `${base}...HEAD`));
   const lines = countChangedLines(files);
   const patchId = patchIdAt('HEAD');
@@ -94,7 +103,7 @@ function plan() {
   if (result.action !== 'review') return;
 
   setStatus({ state: 'pending', description: `봇 리뷰 중 (${model})` });
-  // 봇에게 Bash를 주지 않으려고 diff를 미리 파일로 만든다 (.gitignore 대상이 아니어도 커밋되지 않는 CI 작업 공간)
+  // 봇에게 Bash를 주지 않으려고 diff를 미리 파일로 만든다 (.gitignore 대상)
   mkdirSync('.review-bot', { recursive: true });
   writeFileSync('.review-bot/pr.diff', git('diff', git('merge-base', base, 'HEAD').trim(), 'HEAD'));
   const prompt = readFileSync('.github/review-bot/prompt.md', 'utf8')

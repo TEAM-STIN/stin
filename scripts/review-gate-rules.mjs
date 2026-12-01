@@ -110,15 +110,15 @@ export function parseMarker(body) {
  * - wait: 아무것도 하지 않는다 (승인 이벤트인데 아직 이 diff의 판정이 없음 — 리뷰 실행이 끝나면 기록한다)
  *
  * 승인(pull_request_review) 이벤트에서는 봇을 다시 돌리지 않는다. 승인이 바꿀 수 있는 것은 리뷰 불가뿐이다.
- * 차단·리뷰 불가였던 같은 diff는 **재실행(`rerun`)일 때만** 다시 리뷰한다. main만 반영한 push로 다시 돌리면
- * 승인으로 이미 풀린 PR에도 Opus 리뷰가 돌아 한도를 쓴다.
+ * 같은 diff는 **재실행(`rerun`)일 때만** 다시 리뷰한다 — 판정이 통과든 차단이든. main만 반영한 push로 다시 돌리면
+ * 승인으로 이미 풀린 PR에도 Opus 리뷰가 돌아 한도를 쓴다. 재실행은 사람이 명시적으로 고른 것이라 한도를 써도 된다.
  */
 export function planRun({ event, rerun = false, reason, marker, patchId }) {
   if (reason) return { action: 'unreviewable', reason };
+  if (event === 'pull_request' && rerun) return { action: 'review' };
   const prev = marker?.patchId === patchId ? marker : null;
   if (prev?.state === 'pass') return { action: 'reuse', state: 'pass' };
   if (!prev) return event === 'pull_request_review' ? { action: 'wait' } : { action: 'review' };
-  if (event === 'pull_request' && rerun) return { action: 'review' };
   if (prev.state === 'blocked') return { action: 'reuse', state: 'blocked' };
   return { action: 'unreviewable', reason: prev.reason ?? 'bot-failed' };
 }
