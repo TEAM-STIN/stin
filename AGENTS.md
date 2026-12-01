@@ -12,7 +12,7 @@ STIN 레포에서 작업하는 모든 에이전트의 진입점이다.
 
 ## 프로젝트
 
-피부타입·피부고민 기반 스킨케어 **루틴** 추천 서비스. 모바일 전용(390px 고정).
+피부타입·피부고민 기반 스킨케어 **루틴** 추천 서비스. 모바일 앱 전용(디자인 기준 폭 390px). 앱 전환 중 — [015](docs/exec-plans/active/015-expo-app.md).
 
 pnpm workspace 모노레포 — `apps/web`(Next.js 16) · `apps/api`(NestJS 11) · `packages/types`(공유 타입).
 DB는 PostgreSQL + Prisma 7. 배포는 AWS EC2 + Nginx + Docker Compose.
