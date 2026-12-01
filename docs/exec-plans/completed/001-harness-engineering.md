@@ -1,6 +1,7 @@
 # 하네스 엔지니어링 세팅
 
-- 상태: 진행 중 — Phase 1~4·6 완료. 남은 것은 Phase 5(아키텍처 강제)
+- 상태: 완료 — Phase 1~4·6 완료. Phase 5(아키텍처 강제)는 2026-12-01에
+  [011-architecture-enforcement.md](../active/011-architecture-enforcement.md)로 분리함
 - 브랜치: `feat/harness-engineering`
 - 작성일: 2026-09-10
 
@@ -35,6 +36,8 @@ OpenAI 「하네스 엔지니어링: 에이전트 우선 세계에서 Codex 활�
 - 커밋: Conventional Commits
 - **사람 리뷰는 GitHub required approval로 강제하지 않고 관행으로 둔다.**
   리뷰어가 1명뿐이라 강제하면 게이트가 아니라 인질이 된다. 재논의 대상이 아니다
+  → **2026-12-01 대체됨.** 3인 팀 전환으로 전제가 바뀌어 다시 정함
+  ([architecture.md](../../architecture.md)의 "왜 사람 리뷰 승인을 강제하지 않고…")
 
 ## Phase 1 — 문서 골격 (코드 변경 0)
 
@@ -75,7 +78,7 @@ OpenAI 「하네스 엔지니어링: 에이전트 우선 세계에서 Codex 활�
       → **`AGENTS.md`의 명령 목록에 반드시 추가.** 빠지면 로깅 전체가 무효
 - [x] 마스킹(`redact`): authorization · cookie · password · token · email
 - [x] 로그 관리: 부팅 시 truncate, 50MB 롤오버, 원본 직접 `cat` 금지를 `AGENTS.md`에 명시
-- [x] `gh run *`를 `.claude/settings.local.json` 허용 목록에 추가
+- [x] `gh run *`를 `.claude/settings.json` 허용 목록에 추가
 
 ## Phase 4 — 실행 환경 격리와 UI 가시성
 
@@ -90,12 +93,8 @@ OpenAI 「하네스 엔지니어링: 에이전트 우선 세계에서 Codex 활�
 
 "나중에"가 아니라 시점을 못 박는다. 지금은 강제할 레이어 자체가 없어서 미룬다.
 
-- [ ] STIN 레이어 정의 → `architecture.md`에 기록.
-      `packages/types` → `prisma` → `service` → `controller` (역방향·건너뛰기 금지).
-      `packages/types`는 아무것도 import하지 않는다
-- [ ] `dependency-cruiser`로 기계적 강제 + CI 편입
-- [ ] 커스텀 린트: 파일 크기 상한, 하드코딩 색상 금지, 구조화 로깅 강제
-- [ ] 모든 커스텀 룰의 에러 메시지에 수정 지침 포함
+2026-12-01 기준으로도 `apps/api/src`에 도메인 모듈이 없어 착수 조건이 오지 않았다.
+하위 작업은 [011-architecture-enforcement.md](../active/011-architecture-enforcement.md)로 옮겼다.
 
 ## Phase 6 — 정기 정리 루프
 
@@ -107,10 +106,14 @@ OpenAI 「하네스 엔지니어링: 에이전트 우선 세계에서 Codex 활�
       이미 열린 이슈가 있으면 댓글만 단다 (이슈가 쌓이면 배경 소음이 된다)
 - [x] `/code-review` 실행과 `tech-debt-tracker.md` 적재를 절차로 문서화
       (사람이 읽고 판단하는 시간은 10분 이내)
-- [ ] 반복되는 지적은 Phase 5의 린트 규칙으로 승격 — Phase 5와 함께 닫힌다
+- 반복되는 지적은 Phase 5의 린트 규칙으로 승격 → 미착수. 011로 이관
 
 ## 결정 로그
 
+- **2026-12-01** — 계획을 닫고 Phase 5를 011로 분리함. 이유: 남은 Phase 하나 때문에 계획이
+  active에 계속 남았고, `check-docs`가 이 파일을 "규칙의 근거"로 가리켜서 옮길 수도 없었다.
+  착수 조건(api 첫 도메인 모듈)이 아직 오지 않았으므로 독립 계획으로 두고 이 계획은 완료로 닫는다.
+  같은 날 사람 리뷰 결정을 다시 정함(위 "확정된 전제" 참고).
 - **2026-09-10** — 정리 점검을 "주 1회 사람이 `/code-review`를 돌린다"는 규칙으로만
   두지 않고 **스크립트와 주간 CI로 기계화했다.** 습관에만 의존하면 바쁠 때 가장 먼저
   건너뛴다. 다만 이슈는 정리할 것이 있을 때만 열고, 이미 열린 이슈가 있으면 댓글만
@@ -127,6 +130,7 @@ OpenAI 「하네스 엔지니어링: 에이전트 우선 세계에서 Codex 활�
 - **2026-09-10** — 사람 리뷰를 GitHub required approval로 강제하지 않기로 함.
   이유: 2인 팀에서 리뷰어가 1명뿐이라 강제하면 상대 부재 시 모든 머지가 막힌다.
   대신 워크플로 5단계의 에이전트 사전 리뷰가 그 자리를 메운다.
+  → **2026-12-01 대체됨.** [architecture.md](../../architecture.md)의 "왜 사람 리뷰 승인을 강제하지 않고…" 참고
 - **2026-09-10** — 로그 가시성을 Phase 3으로 앞당김. 이유: api가 스캐폴드 상태인
   지금이 교체 비용이 가장 낮고, 도메인 코드가 처음부터 구조화 로그 위에서 쓰이게 하려고.
 - **2026-09-10** — 린트에 `--max-warnings 0`을 걸어 경고도 차단하기로 함. 이유: 경고는
@@ -187,6 +191,8 @@ Phase 3~4 이후:
 
 ## 미결
 
-- `docs/references/*-llms.txt` 확보 방법 (공식 llms.txt 유무 확인 필요)
-- `apps/api` 테스트가 실제 DB를 쓸지 목을 쓸지 → 추천 엔진 착수 시 결정
-- 디자인 시안 처리: 자기완결적으로 옮기기(권장) / 레포에 커밋 / 접근 불가 명시
+2026-12-01에 닫으면서 각 항목의 행방을 남긴다.
+
+- `docs/references/*-llms.txt` 확보 방법 → [010](../active/010-harness-audit-fixes.md) 후속에서 정리
+- `apps/api` 테스트가 실제 DB를 쓸지 목을 쓸지 → [testing.md](../../testing.md) 미결로 일원화
+- 디자인 시안 처리 → 해결. 자기완결적으로 옮김([tech-debt-tracker](../tech-debt-tracker.md) 해결 항목)
