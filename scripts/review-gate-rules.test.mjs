@@ -1,12 +1,15 @@
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { describe, it } from 'node:test';
 import {
   countChangedLines,
+  diffFingerprint,
   finalStatus,
   judge,
   parseMarker,
   parseNumstat,
   planRun,
+  redactSecrets,
   renderComment,
   renderMarker,
   selectModel,
@@ -32,6 +35,40 @@ describe('줄 수와 모델', () => {
     assert.equal(selectModel(parseNumstat('1\t0\tdocs/a.md\n2\t0\tAGENTS.md')), 'sonnet');
     assert.equal(selectModel(parseNumstat('1\t0\tdocs/a.md\n2\t0\tscripts/a.mjs')), 'opus');
     assert.equal(selectModel([]), 'opus');
+  });
+});
+
+describe('diffFingerprint — 같은 diff인지', () => {
+  const sha = (s) => createHash('sha256').update(s).digest('hex');
+  const diff = (indent, hunk = '@@ -1,2 +1,2 @@', index = 'index aaa..bbb 100644') =>
+    ['diff --git a/x.yml b/x.yml', index, '--- a/x.yml', '+++ b/x.yml', hunk, ' jobs:', `+${indent}if: true`].join('\n');
+
+  it('main 반영으로 바뀌는 blob 해시·줄 번호는 무시한다', () => {
+    assert.equal(
+      diffFingerprint(diff('  '), sha),
+      diffFingerprint(diff('  ', '@@ -10,2 +12,2 @@ name: CI', 'index ccc..ddd 100644'), sha),
+    );
+  });
+
+  it('공백만 바뀌어도 다른 diff로 본다 (YAML 들여쓰기는 의미가 있다)', () => {
+    assert.notEqual(diffFingerprint(diff('  '), sha), diffFingerprint(diff('    '), sha));
+  });
+
+  it('빈 diff는 empty', () => {
+    assert.equal(diffFingerprint('', sha), 'empty');
+  });
+});
+
+describe('redactSecrets — 공개 코멘트에 올리기 전', () => {
+  it('넘겨받은 실제 비밀값과 토큰 형태 문자열을 가린다', () => {
+    const text = 'a secret-value-123 b sk-ant-oat01-abcdefghijklmn c ghp_abcdefghijklmnopqrstuvwxyz0123 d';
+    const out = redactSecrets(text, ['secret-value-123', '', undefined]);
+    assert.doesNotMatch(out, /secret-value-123|sk-ant-|ghp_/);
+    assert.equal(out.match(/\[REDACTED\]/g).length, 3);
+  });
+
+  it('평범한 문장은 그대로 둔다', () => {
+    assert.equal(redactSecrets('토큰 형태 아님 sk-ant 짧음', ['short']), '토큰 형태 아님 sk-ant 짧음');
   });
 });
 
@@ -82,16 +119,24 @@ describe('planRun — 이번 실행에서 할 일', () => {
     });
   });
 
-  it('차단 — push·재실행이면 다시 리뷰하고, 승인 이벤트로는 풀리지 않는다', () => {
-    assert.deepEqual(planRun({ event: 'pull_request', marker: blocked, patchId: 'P' }), { action: 'review' });
+  it('차단 — 재실행이면 다시 리뷰하고, main만 반영한 push·승인 이벤트로는 풀리지 않는다', () => {
+    assert.deepEqual(planRun({ event: 'pull_request', rerun: true, marker: blocked, patchId: 'P' }), { action: 'review' });
+    assert.deepEqual(planRun({ event: 'pull_request', marker: blocked, patchId: 'P' }), {
+      action: 'reuse',
+      state: 'blocked',
+    });
     assert.deepEqual(planRun({ event: 'pull_request_review', marker: blocked, patchId: 'P' }), {
       action: 'reuse',
       state: 'blocked',
     });
   });
 
-  it('리뷰 불가 — 재실행이면 다시 리뷰하고, 승인 이벤트면 승인을 확인한다', () => {
-    assert.deepEqual(planRun({ event: 'pull_request', marker: failed, patchId: 'P' }), { action: 'review' });
+  it('리뷰 불가 — 재실행이면 다시 리뷰하고, 그 밖에는 봇 없이 승인만 확인한다 (한도 절약)', () => {
+    assert.deepEqual(planRun({ event: 'pull_request', rerun: true, marker: failed, patchId: 'P' }), { action: 'review' });
+    assert.deepEqual(planRun({ event: 'pull_request', marker: failed, patchId: 'P' }), {
+      action: 'unreviewable',
+      reason: 'bot-failed',
+    });
     assert.deepEqual(planRun({ event: 'pull_request_review', marker: failed, patchId: 'P' }), {
       action: 'unreviewable',
       reason: 'bot-failed',
@@ -149,6 +194,11 @@ describe('validApprovers — 리뷰 불가를 푸는 승인', () => {
     assert.deepEqual(validApprovers({ ...base, reviews: [r('munyeommusang', 'APPROVED')] }), ['munyeommusang']);
   });
 
+  it('삭제된 계정(user null)의 리뷰는 건너뛴다', () => {
+    const reviews = [{ user: null, state: 'APPROVED', commit_id: 'c1' }, r('munyeommusang', 'APPROVED')];
+    assert.deepEqual(validApprovers({ ...base, reviews }), ['munyeommusang']);
+  });
+
   it('작성자 자신의 승인은 무효', () => {
     assert.deepEqual(validApprovers({ ...base, reviews: [r('kkyom', 'APPROVED')] }), []);
   });
@@ -198,7 +248,7 @@ describe('renderComment', () => {
     const body = renderComment({ state: 'unreviewable', reason: 'too-large', patchId: 'P', lines: 1500, approvers: ['munyeommusang'] });
     assert.deepEqual(parseMarker(body), { state: 'unreviewable', patchId: 'P', reason: 'too-large' });
     assert.match(body, /사람 리뷰로 대체됨/);
-    assert.match(body, /PR을 나눠 주세요/);
+    assert.match(body, /PR 분할 필요/);
   });
 
   it('차단 지적과 참고 지적을 나눠 보여 준다', () => {

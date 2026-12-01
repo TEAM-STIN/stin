@@ -56,6 +56,38 @@ export function staticReason({ author, lines }) {
   return null;
 }
 
+/**
+ * 같은 diff인지 판단하는 지문. `git diff --binary` 출력에서 base 쪽 위치 정보만 지우고 sha256을 낸다.
+ * - 지우는 것: `index <blob>..<blob>` 줄, hunk 헤더(줄 번호·함수 문맥). main을 반영(update-branch)하면 바뀌지만
+ *   PR이 바꾼 내용은 그대로라서
+ * - 남기는 것: 공백·바이너리 내용. `git patch-id`는 공백을 무시해 YAML 들여쓰기 변경을 못 잡는다
+ * main이 같은 줄 근처를 고쳐 문맥 줄이 바뀌면 다른 지문이 나와 다시 리뷰한다 (안전한 쪽으로 틀린다).
+ * @param sha256 문자열 → hex. 순수 함수로 두려고 주입받는다
+ */
+export function diffFingerprint(diff, sha256) {
+  if (!diff) return 'empty';
+  const normalized = diff
+    .split('\n')
+    .filter((l) => !l.startsWith('index '))
+    .map((l) => (l.startsWith('@@ ') ? '@@' : l))
+    .join('\n');
+  return sha256(normalized).slice(0, 40);
+}
+
+/**
+ * 공개 코멘트에 올리기 전에 비밀값을 가린다. 봇은 읽기 전용이지만 프롬프트 인젝션으로 환경의 토큰을
+ * 읽어 출력할 수 있어서, 마지막 관문에서 한 번 더 막는다.
+ * @param known 실제 비밀값 (workflow가 넘긴 토큰). 빈 값은 무시한다
+ */
+export function redactSecrets(text, known = []) {
+  let out = text;
+  for (const v of known) if (v && v.length >= 8) out = out.split(v).join('[REDACTED]');
+  return out
+    .replace(/sk-ant-[\w-]{10,}/g, '[REDACTED]')
+    .replace(/\bgh[opsur]_[A-Za-z0-9]{20,}/g, '[REDACTED]')
+    .replace(/\bgithub_pat_\w{20,}/g, '[REDACTED]');
+}
+
 // ── 마커: 봇 코멘트에 숨겨 둔 "이 patch-id에 대한 봇 판정". 재사용·승인 해제의 근거가 된다 ──
 
 const MARKER_RE = /<!-- review-bot state=(pass|blocked|unreviewable) patch=(\w+) reason=([\w-]*) -->/;
@@ -78,14 +110,15 @@ export function parseMarker(body) {
  * - wait: 아무것도 하지 않는다 (승인 이벤트인데 아직 이 diff의 판정이 없음 — 리뷰 실행이 끝나면 기록한다)
  *
  * 승인(pull_request_review) 이벤트에서는 봇을 다시 돌리지 않는다. 승인이 바꿀 수 있는 것은 리뷰 불가뿐이다.
- * pull_request 이벤트에서 차단·리뷰 불가였던 diff는 다시 리뷰한다 — "재실행"으로 푸는 경로다.
+ * 차단·리뷰 불가였던 같은 diff는 **재실행(`rerun`)일 때만** 다시 리뷰한다. main만 반영한 push로 다시 돌리면
+ * 승인으로 이미 풀린 PR에도 Opus 리뷰가 돌아 한도를 쓴다.
  */
-export function planRun({ event, reason, marker, patchId }) {
+export function planRun({ event, rerun = false, reason, marker, patchId }) {
   if (reason) return { action: 'unreviewable', reason };
   const prev = marker?.patchId === patchId ? marker : null;
   if (prev?.state === 'pass') return { action: 'reuse', state: 'pass' };
-  if (event !== 'pull_request_review') return { action: 'review' };
-  if (!prev) return { action: 'wait' };
+  if (!prev) return event === 'pull_request_review' ? { action: 'wait' } : { action: 'review' };
+  if (event === 'pull_request' && rerun) return { action: 'review' };
   if (prev.state === 'blocked') return { action: 'reuse', state: 'blocked' };
   return { action: 'unreviewable', reason: prev.reason ?? 'bot-failed' };
 }
@@ -127,7 +160,8 @@ export function judge({ outcome, structuredOutput }) {
 export function validApprovers({ reviews, author, writers, patchIdOf, patchId }) {
   const latest = new Map();
   for (const r of reviews) {
-    if (r.state === 'COMMENTED' || r.state === 'PENDING') continue;
+    // 삭제된 계정은 user가 null이다
+    if (!r.user || r.state === 'COMMENTED' || r.state === 'PENDING') continue;
     latest.set(r.user.login, r);
   }
   return [...latest.values()]
@@ -174,7 +208,7 @@ export function renderComment({ state, reason, findings = [], summary = '', mode
   if (state === 'unreviewable') {
     out.push(`- 사유: ${reasonText(reason)}`);
     if (reason === 'too-large') {
-      out.push(`- 변경 ${lines}줄. PR을 나눠 주세요`);
+      out.push(`- 변경 ${lines}줄. PR 분할 필요`);
       out.push('- 나눌 수 없으면 PR 본문에 이유를 적고, 승인하는 팀원이 그 이유를 보고 판단함');
     }
     if (reason === 'bot-failed') out.push('- workflow 재실행으로 다시 리뷰할 수 있음. 한도 초과라면 한도가 풀린 뒤 재실행');

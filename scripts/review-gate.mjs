@@ -8,17 +8,19 @@
 // 이 파일과 rules는 PR 브랜치의 것으로 돈다(pull_request 이벤트). 그래서 CODEOWNERS로 막는다.
 
 import { execFileSync } from 'node:child_process';
-import { randomUUID } from 'node:crypto';
-import { appendFileSync, readFileSync } from 'node:fs';
+import { createHash, randomUUID } from 'node:crypto';
+import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import {
   BOT_LOGIN,
   STATUS_CONTEXT,
   countChangedLines,
+  diffFingerprint,
   finalStatus,
   judge,
   parseMarker,
   parseNumstat,
   planRun,
+  redactSecrets,
   renderComment,
   selectModel,
   staticReason,
@@ -31,16 +33,17 @@ const pr = event.pull_request;
 const repo = env.GITHUB_REPOSITORY;
 const base = `origin/${pr.base.ref}`;
 
-const git = (...args) => execFileSync('git', args, { encoding: 'utf8', maxBuffer: 256 * 1024 * 1024 });
+// core.quotePath=false: 한글 경로를 "\355\225..."처럼 따옴표로 감싸지 않게 (줄 수·.md 판정이 틀어진다)
+const git = (...args) =>
+  execFileSync('git', ['-c', 'core.quotePath=false', ...args], { encoding: 'utf8', maxBuffer: 256 * 1024 * 1024 });
 const gh = (...args) => execFileSync('gh', args, { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
 
-/** base 브랜치에서 갈라진 뒤의 diff로 patch-id를 낸다. main을 반영(update-branch)해도 diff가 같으면 같다. */
+const sha256 = (s) => createHash('sha256').update(s).digest('hex');
+
+/** base 브랜치에서 갈라진 뒤의 diff 지문. main을 반영(update-branch)해도 PR이 바꾼 내용이 같으면 같다. */
 function patchIdAt(commit) {
   const mergeBase = git('merge-base', base, commit).trim();
-  const diff = git('diff', mergeBase, commit);
-  if (!diff) return 'empty';
-  const out = execFileSync('git', ['patch-id', '--stable'], { input: diff, encoding: 'utf8' });
-  return out.split(' ')[0] || 'empty';
+  return diffFingerprint(git('diff', '--binary', mergeBase, commit), sha256);
 }
 
 function setOutput(name, value) {
@@ -76,7 +79,13 @@ function plan() {
   const patchId = patchIdAt('HEAD');
   const comment = findBotComment();
   const reason = staticReason({ author: pr.user.login, lines });
-  const result = planRun({ event: env.GITHUB_EVENT_NAME, reason, marker: parseMarker(comment?.body), patchId });
+  const result = planRun({
+    event: env.GITHUB_EVENT_NAME,
+    rerun: Number(env.GITHUB_RUN_ATTEMPT ?? 1) > 1,
+    reason,
+    marker: parseMarker(comment?.body),
+    patchId,
+  });
   const model = selectModel(files);
   const info = { ...result, patchId, lines, model };
   console.log(JSON.stringify(info));
@@ -85,9 +94,10 @@ function plan() {
   if (result.action !== 'review') return;
 
   setStatus({ state: 'pending', description: `봇 리뷰 중 (${model})` });
+  // 봇에게 Bash를 주지 않으려고 diff를 미리 파일로 만든다 (.gitignore 대상이 아니어도 커밋되지 않는 CI 작업 공간)
+  mkdirSync('.review-bot', { recursive: true });
+  writeFileSync('.review-bot/pr.diff', git('diff', git('merge-base', base, 'HEAD').trim(), 'HEAD'));
   const prompt = readFileSync('.github/review-bot/prompt.md', 'utf8')
-    .replaceAll('{{BASE}}', git('merge-base', base, 'HEAD').trim())
-    .replaceAll('{{HEAD}}', pr.head.sha)
     .replaceAll('{{FILES}}', files.map((f) => `- ${f.path} (+${f.added} −${f.deleted})`).join('\n'));
   const schema = JSON.stringify(JSON.parse(readFileSync('.github/review-bot/schema.json', 'utf8')));
   setOutput('prompt', prompt);
@@ -96,8 +106,10 @@ function plan() {
     [
       `--model ${model} --effort medium --max-turns 30`,
       `--json-schema '${schema}'`,
-      `--allowedTools "Read,Grep,Glob,Bash(git diff:*),Bash(git log:*),Bash(git show:*)"`,
-      `--disallowedTools "Edit,Write,NotebookEdit,WebFetch,WebSearch"`,
+      // Bash 없음. 레포 밖(환경변수가 보이는 /proc, runner 임시 폴더 등)은 읽지 못하게 한다.
+      // 그래도 새면 finish의 redactSecrets가 마지막으로 가린다
+      `--allowedTools "Read,Grep,Glob"`,
+      `--disallowedTools "Bash,Edit,Write,NotebookEdit,WebFetch,WebSearch,Read(//proc/**),Read(//sys/**),Read(//etc/**),Read(//home/runner/work/_temp/**),Read(~/.claude/**),Grep(//proc/**),Grep(//home/runner/work/_temp/**)"`,
     ].join('\n'),
   );
 }
@@ -106,15 +118,21 @@ function plan() {
 function collectApprovers(patchId) {
   const reviews = gh('api', '--paginate', `repos/${repo}/pulls/${pr.number}/reviews`, '--jq', '.[]')
     .split('\n').filter(Boolean).map((l) => JSON.parse(l));
-  const candidates = [...new Set(reviews.filter((r) => r.state === 'APPROVED').map((r) => r.user.login))];
+  const approved = reviews.filter((r) => r.state === 'APPROVED' && r.user);
+  const candidates = [...new Set(approved.map((r) => r.user.login))];
   const writers = new Set(
     candidates.filter((login) => {
-      const perm = gh('api', `repos/${repo}/collaborators/${login}/permission`, '--jq', '.permission').trim();
-      return perm === 'admin' || perm === 'write' || perm === 'maintain';
+      // 조회 실패(봇 계정, 외부인 등)는 write 아님으로 본다. 여기서 죽으면 status를 못 써서 정상 승인도 무시된다
+      try {
+        const perm = gh('api', `repos/${repo}/collaborators/${login}/permission`, '--jq', '.permission').trim();
+        return perm === 'admin' || perm === 'write' || perm === 'maintain';
+      } catch {
+        return false;
+      }
     }),
   );
   const patchIdOf = {};
-  for (const r of reviews.filter((x) => x.state === 'APPROVED')) {
+  for (const r of approved) {
     if (r.commit_id in patchIdOf) continue;
     try {
       patchIdOf[r.commit_id] = patchIdAt(r.commit_id);
@@ -146,10 +164,8 @@ function finish() {
       : { state: 'unreviewable', reason: info.reason, findings: [] };
   const approvers = verdict.state === 'unreviewable' ? collectApprovers(info.patchId) : [];
   const status = finalStatus({ ...verdict, approvers });
-  upsertComment(
-    renderComment({ ...verdict, approvers, model: info.model, patchId: info.patchId, lines: info.lines }),
-    findBotComment(),
-  );
+  const body = renderComment({ ...verdict, approvers, model: info.model, patchId: info.patchId, lines: info.lines });
+  upsertComment(redactSecrets(body, [env.REDACT_OAUTH, env.GH_TOKEN]), findBotComment());
   setStatus(status);
   console.log(`${verdict.state} → ${status.state}: ${status.description}`);
   if (status.state === 'failure') process.exit(1);
