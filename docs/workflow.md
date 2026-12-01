@@ -131,8 +131,11 @@ Windows도 지원 환경이다([architecture.md](architecture.md) "왜 Windows�
 - **셸:** 명령은 PowerShell에서 돌린다. `.sh` 스크립트(`scripts/worktree-up.sh`)는 Git Bash에서 돌린다.
   git 훅은 Git for Windows가 알아서 bash로 돌린다
 - **`.env` 복사:** README의 `cp` 대신 `Copy-Item .env.example .env`
-- **줄바꿈:** `.gitattributes`가 LF로 고정한다. 그 전에 clone한 작업 폴더에 CRLF 파일이 남아 있으면,
-  커밋하지 않은 변경이 없을 때 `git add --renormalize .`로 확인한다
+- **준비물:** Docker Desktop은 WSL 2가 필요하다(설치 중에 안내가 나온다). pnpm 버전은 `package.json`의
+  `packageManager`와 맞춘다. 다르면 `pnpm self-update <그 버전>`
+- **줄바꿈:** `.gitattributes`가 LF로 고정한다. 그 전에 clone한 작업 폴더에는 CRLF 파일이 남는다
+  (`git ls-files --eol | Select-String "w/crlf"`로 확인). **`git status`가 비어 있을 때만**
+  `git rm -r --cached -q .` 후 `git reset --hard HEAD`로 다시 받는다. 커밋하지 않은 변경이 있으면 그 변경이 사라진다
 - **경로:** 코드와 테스트에서 경로를 문자열로 이어 붙이거나 `/`로 비교하지 않는다. `path.join`·`resolve`를 쓴다
 - **CI:** `verify (windows)` job이 Windows에서 lint·typecheck·test를 돈다. macOS에서만 통과하면 여기서 걸린다
 

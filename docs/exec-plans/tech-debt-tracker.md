@@ -14,7 +14,6 @@
 
 | 발견일 | 영역 | 내용 | 크기 |
 |---|---|---|---|
-| 2026-12-01 | web | Windows(Codex)에서 `pnpm --filter web test`가 `Timeout waiting for worker to respond`로 실패한다. macOS·CI(ubuntu·windows-latest)에서는 통과해서 팀원 PC 환경 문제일 가능성이 높다. 원인 미확인 — 팀원 PC에서 `--pool`·`--maxWorkers`를 바꿔 재현해 봐야 한다 | S |
 | 2026-09-10 | api | `postinstall`의 `prisma generate`가 `DATABASE_URL`을 요구해서, `.env` 없이는 `pnpm install`이 실패한다. 지금은 문서와 CI env로 우회 중. 코드 생성에 접속 정보가 필요 없으므로 `prisma.config.ts`에서 기본값을 주는 편이 낫다 | S |
 
 크기: S = 30분 이내 · M = 반나절 · L = 하루 이상
@@ -23,6 +22,7 @@
 
 | 발견일 | 해결일 | 내용 |
 |---|---|---|
+| 2026-12-01 | 2026-12-01 | Windows 팀원 PC에서 web 테스트가 `Timeout waiting for worker to respond`로 실패했다. 진단 결과 가용 RAM ~622MB에서 다른 테스트와 겹칠 때만 재현되고 단독 실행·windows-latest CI는 통과 — 코드 문제 아님. 재현되면 `pool: 'threads'`부터 시도([016](active/016-windows-support.md)) |
 | 2026-12-01 | 2026-12-01 | `log-destination.spec.ts`가 경로를 `/` 문자열로 비교해 Windows에서 실패했다(`/tmp/x` → `C:\tmp\x`). 기대값을 `path.join`·`resolve`로 만들고, 항상 통과하던 `not.toContain('apps/api/.logs')`를 정확한 경로 비교로 바꿈 |
 | 2026-12-01 | 2026-12-01 | 새 세션에서 `$ship`(Codex)이 Skill 목록에 뜨는지 확인하지 못했다([014](completed/014-plan-and-ship-tools.md)). Codex를 새로 켜고 `$` 입력 시 목록 노출을 확인 |
 | 2026-12-01 | 2026-12-01 | 새 세션에서 `/ship`(Claude Code)이 Skill 목록에 뜨는지 확인하지 못했다([014](completed/014-plan-and-ship-tools.md)). 새 세션에서 목록 노출을 확인 |
