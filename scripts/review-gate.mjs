@@ -125,7 +125,7 @@ function plan() {
     'claude_args',
     [
       // 프로젝트 설정(.claude/)을 읽지 않는다. 위에서 base로 되돌린 것과 겹치는 방어
-      `--model ${model} --effort medium --max-turns 30 --setting-sources user`,
+      `--model ${model} --effort medium --max-turns 1 --setting-sources user`,
       `--json-schema '${schema}'`,
       // Bash 없음. 레포 밖(환경변수가 보이는 /proc, runner 임시 폴더 등)은 읽지 못하게 한다.
       // 그래도 새면 finish의 redactSecrets가 마지막으로 가린다
