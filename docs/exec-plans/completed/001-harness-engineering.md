@@ -193,6 +193,6 @@ Phase 3~4 이후:
 
 2026-12-01에 닫으면서 각 항목의 행방을 남긴다.
 
-- `docs/references/*-llms.txt` 확보 방법 → [010](../active/010-harness-audit-fixes.md) 후속에서 정리
+- `docs/references/*-llms.txt` 확보 방법 → [010](010-harness-audit-fixes.md) 후속에서 정리
 - `apps/api` 테스트가 실제 DB를 쓸지 목을 쓸지 → [testing.md](../../testing.md) 미결로 일원화
 - 디자인 시안 처리 → 해결. 자기완결적으로 옮김([tech-debt-tracker](../tech-debt-tracker.md) 해결 항목)
