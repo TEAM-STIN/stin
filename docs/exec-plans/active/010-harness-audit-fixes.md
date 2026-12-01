@@ -42,6 +42,7 @@
 - [x] 001을 completed로, Phase 5를 011로 분리
 - [x] 테스트 작성
 - [x] `pnpm verify` 통과
+- [ ] 머지 후 completed로 이동
 
 ## 결정 로그
 
@@ -72,6 +73,6 @@
 - **PR 3 기계 검사 승격** ([012](012-enforce-doc-rules.md)) — `permissions.deny`(`.env`·`.logs/`), `no-console`, hex·`dark:` 금지,
   금칙어 시드 테스트, 기존 마이그레이션 수정 차단, secret scanning, commitlint `ignores` 정정, allowlist 확대,
   커밋 설명 명사형 검사(`~다`로 끝나면 거부)
-- **PR 4 구조 정리** — `requirements.md` §10 축약·분리, 중복 서술 정리, 앱 README 보일러플레이트,
+- **PR 4 구조 정리** ([013](013-structure-cleanup.md)) — `requirements.md` §10 축약·분리, 중복 서술 정리, 앱 README 보일러플레이트,
   `docs/references/` 빈 체크리스트 닫기, gardening 노이즈(shadcn `ui/`)
 - **PR 5 (선택)** — `/exec-plan`, `/ship` Skill

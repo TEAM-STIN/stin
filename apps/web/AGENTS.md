@@ -35,6 +35,8 @@ components/<feature>/*  특정 화면 전용. 다른 화면에서 필요해지�
 ```
 
 - shadcn 추가는 `pnpm dlx shadcn@latest add <name>`, **PR로 올린다**
+- `components.json`(shadcn 설정)은 커밋돼 있다. 로컬에서만 바꾸지 않는다
+- 테마 값(색·radius 등)은 `app/globals.css` 토큰에서만 바꾼다. 컴포넌트 파일에서 덮어쓰지 않는다
 - 아이콘은 `lucide-react`, 기본 `strokeWidth={1.8}`
 - 한글 본문은 `break-keep`
 

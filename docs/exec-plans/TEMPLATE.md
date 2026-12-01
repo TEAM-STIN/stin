@@ -25,7 +25,7 @@
 - [ ] 
 - [ ] 
 - [ ] 테스트 작성
-- [ ] `pnpm lint && pnpm test && pnpm build` 통과
+- [ ] `pnpm verify` 통과
 - [ ] `/code-review` 통과
 
 ## 결정 로그

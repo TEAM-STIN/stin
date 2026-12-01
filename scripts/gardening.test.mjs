@@ -4,9 +4,10 @@ import {
   countCheckboxes,
   daysSince,
   hasSiblingTest,
+  isShadcnOriginal,
   parseDebtRows,
   staleDebt,
-} from './gardening.mjs';
+} from './gardening-rules.mjs';
 
 describe('parseDebtRows', () => {
   const md = `# 트래커
@@ -121,5 +122,16 @@ describe('hasSiblingTest', () => {
       hasSiblingTest('/a/b/routine.ts', ['/a/b/routine-step.spec.ts']),
       false,
     );
+  });
+});
+
+describe('isShadcnOriginal', () => {
+  it('components/ui 아래는 shadcn 원본이다', () => {
+    assert.equal(isShadcnOriginal('apps/web/components/ui/switch.tsx'), true);
+  });
+
+  it('우리 컴포넌트는 아니다', () => {
+    assert.equal(isShadcnOriginal('apps/web/components/select-card.tsx'), false);
+    assert.equal(isShadcnOriginal('apps/web/components/onboarding/ui-hint.tsx'), false);
   });
 });
