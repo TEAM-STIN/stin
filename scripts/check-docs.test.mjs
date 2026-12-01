@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { claudePointerStatus, headingsInComments } from './docs-rules.mjs';
+import { claudePointerStatus, duplicatePlanNumbers, headingsInComments } from './docs-rules.mjs';
 
 describe('headingsInComments', () => {
   it('닫히지 않은 템플릿 주석이 삼킨 결정 헤딩을 찾는다', () => {
@@ -54,5 +54,17 @@ describe('claudePointerStatus', () => {
 
   it('규칙 본문이 들어 있으면 not-pointer', () => {
     assert.equal(claudePointerStatus('@AGENTS.md\n\n- console.log 금지'), 'not-pointer');
+  });
+});
+
+describe('duplicatePlanNumbers', () => {
+  it('번호가 겹치는 계획을 찾는다', () => {
+    assert.deepEqual(duplicatePlanNumbers(['014-a.md', '013-b.md', '014-c.md', 'TEMPLATE.md']), [
+      { number: '014', files: ['014-a.md', '014-c.md'] },
+    ]);
+  });
+
+  it('겹치지 않으면 빈 배열', () => {
+    assert.deepEqual(duplicatePlanNumbers(['001-a.md', '002-b.md', '.gitkeep']), []);
   });
 });

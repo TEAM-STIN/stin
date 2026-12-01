@@ -216,6 +216,21 @@ UI는 Figma에서 화면을 충분히 먼저 그린 다음 그 시안을 토대�
 
 게이트(훅·CI·브랜치 보호)는 하나도 느슨해지지 않았다. 바뀐 것은 문장이 요구하던 **추가 절차**와 멈춤의 범위다.
 
+### 왜 Skill을 .agents/skills에 두고 .claude/skills는 링크로 두는가 (2026-12-01)
+
+PR 마무리 절차(`/ship`)를 Skill로 만들었다. 이 레포는 Claude Code와 Cursor를 함께 쓰고, GPT(Codex)를
+쓰는 사람도 있다. Skill 형식(`SKILL.md`)은 Claude Code와 Codex가 같지만 읽는 위치가 다르다.
+Claude Code는 `.claude/skills/`, Codex는 `.agents/skills/`를 읽는다. 둘 다 심볼릭 링크 폴더를 공식 지원한다.
+
+- **정본은 `.agents/skills/`**, `.claude/skills/<이름>`은 그 폴더를 가리키는 링크다. 한 파일을 고치면 두 도구에 같이 반영된다.
+- **Skill에는 순서만 둔다.** 규칙 본문은 docs를 링크한다. 규칙을 복사하면 AGENTS.md를 정본으로 둔 구조가 갈라진다.
+- **부작용이 있는 Skill은 사람이 부를 때만 돈다.** Claude는 `disable-model-invocation: true`,
+  Codex는 `agents/openai.yaml`의 `allow_implicit_invocation: false`.
+- **판단이 필요 없는 절차는 Skill이 아니라 스크립트로 만든다.** exec-plan 생성은 번호 계산과 템플릿 복사뿐이라
+  `pnpm new-plan`으로 만들었다. 스크립트는 Cursor와 사람도 쓸 수 있고 테스트할 수 있다.
+
+Cursor는 이 Skill을 쓰지 못한다. Cursor 사용자는 workflow.md 4~6단계를 직접 따른다.
+
 ## 추천 엔진 처리 흐름
 
 ```

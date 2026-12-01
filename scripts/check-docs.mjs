@@ -12,7 +12,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync, existsSync, statSync, readdirSync } from 'node:fs';
 import { join, dirname, relative, resolve, extname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { claudePointerStatus, headingsInComments } from './docs-rules.mjs';
+import { claudePointerStatus, duplicatePlanNumbers, headingsInComments } from './docs-rules.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const AGENTS_MAX_LINES = 100;
@@ -42,6 +42,14 @@ function collectDocs() {
     }
   };
   walk(join(ROOT, 'docs'));
+  // Skill은 점 디렉터리라 위 walk가 건너뛴다. docs를 링크하므로 링크가 깨지면 잡아야 한다.
+  const skills = join(ROOT, '.agents/skills');
+  if (existsSync(skills)) {
+    for (const e of readdirSync(skills, { withFileTypes: true })) {
+      const p = join(skills, e.name, 'SKILL.md');
+      if (e.isDirectory() && existsSync(p)) out.push(p);
+    }
+  }
   return out;
 }
 
@@ -169,6 +177,19 @@ function main() {
           '     Claude Code는 하위 AGENTS.md를 자동으로 읽지 않습니다. 규칙은 AGENTS.md에만 씁니다.',
       );
     }
+  }
+
+  // ── 7. exec-plan 번호가 겹치지 않는가 ──────────────────────────────────
+  const planFiles = ['active', 'completed'].flatMap((d) => {
+    const dir = join(ROOT, 'docs/exec-plans', d);
+    return existsSync(dir) ? readdirSync(dir) : [];
+  });
+  for (const dup of duplicatePlanNumbers(planFiles)) {
+    fail(
+      `exec-plan 번호 ${dup.number}이 겹칩니다 → ${dup.files.join(', ')}`,
+      '나중에 만든 쪽의 번호를 `pnpm new-plan`이 다음에 줄 번호로 올리고, 그 파일을 가리키는 링크도 고치세요.\n' +
+        '     번호는 계획을 가리키는 이름이라 겹치면 링크가 엉뚱한 계획으로 갑니다.',
+    );
   }
 
   // ── 결과 ────────────────────────────────────────────────────────────────
