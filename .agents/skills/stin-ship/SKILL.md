@@ -1,6 +1,6 @@
 ---
 name: stin-ship
-description: 작업 브랜치를 PR로 마무리한다. 커밋 정리, pnpm verify, 코드 리뷰 반영, PR 본문 작성, PR 생성(이미 있으면 갱신)까지. 사람이 /stin-ship(Claude Code) 또는 $stin-ship(Codex)로 부를 때만 쓴다.
+description: 작업 브랜치를 PR로 마무리한다. 커밋 정리, pnpm verify, 코드 리뷰 반영, PR 본문 작성, PR 생성(이미 있으면 갱신)까지. Skill 호출은 사람이 /stin-ship(Claude Code) 또는 $stin-ship(Codex)로 할 때만. 사람이 다른 방법(Create PR 버튼 등)으로 PR을 요청하면 에이전트는 호출하지 말고 이 파일을 읽어 따른다.
 disable-model-invocation: true
 ---
 

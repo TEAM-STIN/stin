@@ -446,9 +446,10 @@ Claude Code가 `ship`·`ship-local`·`steward`를 기본 명령용 예약 이름
 
 ### 왜 Create PR 버튼으로 만들 때도 `stin-ship` 순서를 따르게 했는가 (2026-12-09)
 
-#84는 Claude Code 데스크톱 앱의 Create PR 버튼으로 열어서 PR 마무리 Skill을 거치지 않았다. 버튼을 누르면 세션의
-Claude가 브랜치를 push하고 `gh pr create`를 돌린다(code.claude.com/docs/en/desktop, 2026-12-09 확인). 버튼을 레포
-Skill에 연결하는 설정은 문서에 없다. 대신 Claude가 하는 일이라 Claude가 읽는 지침으로 순서를 정할 수 있다.
+#84는 Claude Code 데스크톱 앱의 Create PR 버튼으로 열어서 PR 마무리 Skill을 거치지 않았다. 버튼을 레포 Skill에
+연결하는 설정은 문서에 없다. 다만 문서의 SSH 안내("Claude pushes the branch and runs `gh pr create`",
+code.claude.com/docs/en/desktop, 2026-12-09 확인)로 보아 세션의 Claude가 PR을 만드는 것으로 보인다. 그렇다면
+Claude가 읽는 지침으로 순서를 정할 수 있다. 버튼의 동작 방식은 추정이다.
 
 - **AGENTS.md에 한 줄 포인터를 두고 본문은 workflow.md §6에 둔다.** 버튼·자연어 요청 모두 AGENTS.md를 읽은 에이전트가
   처리한다. Codex도 같은 파일을 읽어 "PR 만들어줘"에 같은 순서를 따른다.
