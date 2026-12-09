@@ -18,7 +18,7 @@
 
 - [ ] `pnpm verify` 통과
 - [ ] 동작이 바뀌었다면 테스트를 같은 PR에 넣었다 (`docs/testing.md`)
-- [ ] `/code-review`로 사전 검토하고 지적을 해소했다 (문서만 변경이면 "해당 없음" — `docs/workflow.md` §5)
+- [ ] `/code-review`로 사전 검토하고 지적을 해소했다 (문서만 변경이면 `docs/workflow.md` §5의 "해당 없음" 문구)
 - [ ] UI를 바꿨다면 브라우저로 직접 확인했다
 - [ ] 결정을 내렸다면 `docs/architecture.md`에 "왜"를 남겼다
 - [ ] 규칙 본문을 포인터 파일(`CLAUDE.md`)이나 Skill(`.agents/skills/`)에 복사하지 않았다

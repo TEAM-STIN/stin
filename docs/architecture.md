@@ -419,9 +419,10 @@ PR 마무리 Skill과 PR 템플릿은 `/code-review`를 예외 없이 요구했�
 - **문서 PR은 리뷰 봇이 이미 본다.** 바뀐 파일이 전부 `.md`면 봇이 Sonnet으로 리뷰한다(`isDocsOnly`).
   `/code-review`는 정확성 버그를 찾는 도구라 산문에서 얻는 것이 적고, 같은 diff를 두 번 보는 비용만 든다.
 - **기준을 봇과 맞춘다.** "문서"의 범위를 따로 정하면 봇이 코드로 보는 PR을 사람이 문서로 보고 넘기는 틈이 생긴다.
-- **에이전트 지침은 `.md`라도 예외가 아니다.** `AGENTS.md`·`CLAUDE.md`·Skill은 에이전트가 따르는 실행 지침이라
-  잘못 쓰면 코드 버그처럼 이후 모든 작업에 퍼진다. 봇은 이 파일들을 base로 되돌린 채 diff만 보므로, 바뀐 지침이
-  실제로 어떻게 읽히는지는 PR 쪽에서 `/code-review`로 확인한다.
+- **에이전트 지침은 `.md`라도 예외가 아니다.** `AGENTS.md`·`CLAUDE.md`·Skill·리뷰 봇 프롬프트는 에이전트가 따르는
+  실행 지침이라 잘못 쓰면 코드 버그처럼 이후 모든 작업에 퍼진다. 봇은 `AGENTS.md`·`CLAUDE.md`·`.claude/`를 base로
+  되돌린 채 diff만 보고, 프롬프트(`.github/review-bot/prompt.md`)는 PR 쪽 것을 읽어 바뀐 프롬프트가 자기 PR을 심사한다.
+  어느 쪽이든 봇 리뷰만으로는 부족해 `/code-review`로 따로 확인한다.
 
 규칙 본문은 [workflow.md](workflow.md) §5, Skill과 PR 템플릿은 거기를 가리키기만 한다.
 
