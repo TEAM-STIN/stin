@@ -33,6 +33,7 @@ DB는 PostgreSQL + Prisma 7. 배포는 AWS EC2 + Nginx + Docker Compose.
 | [docs/functional-ingredients.md](docs/functional-ingredients.md) | 성분·추천 로직을 다룰 때 |
 | [docs/references/](docs/references/) | Prisma·Next·Nest API가 기억과 다를 때 |
 | [docs/exec-plans/active/](docs/exec-plans/active/) | 진행 중인 작업 계획 |
+| [docs/drafts/](docs/drafts/) | 확정 전 기획 초안. **근거로 쓰지 않는다** — 확정되면 정식 문서로 옮기고 지운다 |
 | [docs/generated/db-schema.md](docs/generated/db-schema.md) | 데이터 모델을 빠르게 훑을 때 (자동 생성 요약) |
 | [apps/api/prisma/schema.prisma](apps/api/prisma/schema.prisma) | 데이터 모델의 **정본** |
 
