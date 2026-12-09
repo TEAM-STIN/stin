@@ -99,11 +99,22 @@ PR을 열기 전에 `/code-review`로 스스로 검토하고, 나온 지적을 �
 소규모 팀에서 사람 리뷰는 가장 희소한 자원이다. 기계가 먼저 걸러낸 뒤
 사람은 **판단이 필요한 것만** 보게 한다.
 
+**문서만 바뀐 PR은 `/code-review`를 생략해도 된다.** 생략하면 PR 본문 "검증"의 해당 항목에
+"해당 없음 — 문서만 변경, 리뷰 봇 검토로 대체"라고 적는다. 기준은 둘 다 맞아야 한다:
+
+- 바뀐 파일이 전부 `.md`다. 리뷰 봇이 문서 PR로 보는 기준(`scripts/review-gate-rules.mjs`의 `isDocsOnly`)과 같다
+- 에이전트 지침이 없다. `AGENTS.md`·`CLAUDE.md`(하위 폴더 포함)·`.agents/skills/`·`.claude/`·`.github/review-bot/`을
+  바꿨으면 `.md`라도 `/code-review`를 돌린다. 에이전트의 행동을 바꾸는 파일이라 코드처럼 본다
+
+이유는 [architecture.md](architecture.md) "왜 문서만 바뀐 PR은 `/code-review`를 생략해도 되는가".
+
 ## 6. PR → 리뷰 → 머지
 
-4~6단계(검증·사전 리뷰·PR 생성)는 `/ship`(Claude Code) 또는 `$ship`(Codex) Skill이 순서대로 실행한다
-([SKILL.md](../.agents/skills/ship/SKILL.md)). Skill은 순서만 담고 규칙은 이 문서와 [conventions.md](conventions.md)를
+4~6단계(검증·사전 리뷰·PR 생성)는 `/stin-ship`(Claude Code) 또는 `$stin-ship`(Codex) Skill이 순서대로 실행한다
+([SKILL.md](../.agents/skills/stin-ship/SKILL.md)). Skill은 순서만 담고 규칙은 이 문서와 [conventions.md](conventions.md)를
 가리킨다. 위치와 이유는 [architecture.md](architecture.md)의 "왜 Skill을 .agents/skills에 두고 .claude/skills는 링크로 두는가".
+`/ship`을 입력하면 레포 Skill이 아니라 Claude Code 기본 `/ship`이 돈다. 이름을 바꾼 이유는
+[architecture.md](architecture.md) "왜 PR 마무리 Skill 이름을 `stin-ship`으로 바꿨는가".
 
 - PR 본문에 exec-plan 링크를 넣는다. 생략했으면 생략 이유를 한 줄 적는다
 - CI와 리뷰 봇(아래)이 실질적인 게이트다. 사람 승인은 민감 경로([team.md](team.md) "코드 오너")에만 필요하다.
@@ -114,6 +125,13 @@ PR을 열기 전에 `/code-review`로 스스로 검토하고, 나온 지적을 �
 - PR 브랜치가 `main`의 최신 커밋을 포함해야 머지된다(브랜치 보호 `strict`). 뒤처졌으면 `gh pr update-branch`로
   `main`을 반영하고 CI가 다시 통과한 뒤 머지한다
 - 머지 후 exec-plan을 [docs/exec-plans/completed/](exec-plans/completed/)로 옮긴다
+
+### Skill을 부르지 않고 PR을 만들 때
+
+사람이 Skill을 부르지 않고 PR을 만들게 해도 Skill과 같은 순서를 따른다. 데스크톱 앱의 Create PR 버튼, "PR 만들어줘" 같은
+요청이 여기에 해당한다. Skill은 사람만 부를 수 있게 막혀 있으니(`disable-model-invocation`·`allow_implicit_invocation`),
+에이전트는 Skill을 호출하지 말고 [SKILL.md](../.agents/skills/stin-ship/SKILL.md)를 읽어 0~7단계를 그대로 따른다.
+이유는 [architecture.md](architecture.md) "왜 Create PR 버튼으로 만들 때도 `stin-ship` 순서를 따르게 했는가".
 
 ### 리뷰 봇
 
