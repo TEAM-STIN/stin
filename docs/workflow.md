@@ -116,6 +116,11 @@ PR을 열기 전에 `/code-review`로 스스로 검토하고, 나온 지적을 �
 `/ship`을 입력하면 레포 Skill이 아니라 Claude Code 기본 `/ship`이 돈다. 이름을 바꾼 이유는
 [architecture.md](architecture.md) "왜 PR 마무리 Skill 이름을 `stin-ship`으로 바꿨는가".
 
+**사람이 Skill을 부르지 않고 PR을 만들게 해도 같은 순서를 따른다.** 데스크톱 앱의 Create PR 버튼, "PR 만들어줘" 같은
+요청이 여기에 해당한다. Skill은 사람만 부를 수 있게 막혀 있으니(`disable-model-invocation`·`allow_implicit_invocation`),
+에이전트는 Skill을 호출하지 말고 [SKILL.md](../.agents/skills/stin-ship/SKILL.md)를 읽어 0~7단계를 그대로 따른다.
+이유는 [architecture.md](architecture.md) "왜 Create PR 버튼으로 만들 때도 `stin-ship` 순서를 따르게 했는가".
+
 - PR 본문에 exec-plan 링크를 넣는다. 생략했으면 생략 이유를 한 줄 적는다
 - CI와 리뷰 봇(아래)이 실질적인 게이트다. 사람 승인은 민감 경로([team.md](team.md) "코드 오너")에만 필요하다.
   다른 팀원이 볼 수 있으면 서로 보고, 급하면 게이트를 믿고 머지한다

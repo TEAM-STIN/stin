@@ -444,6 +444,19 @@ Claude Code가 `ship`·`ship-local`·`steward`를 기본 명령용 예약 이름
 
 새 Skill 이름을 정할 때는 Claude Code 명령 목록(code.claude.com/docs/en/commands)과 겹치지 않는지 먼저 본다.
 
+### 왜 Create PR 버튼으로 만들 때도 `stin-ship` 순서를 따르게 했는가 (2026-12-09)
+
+#84는 Claude Code 데스크톱 앱의 Create PR 버튼으로 열어서 PR 마무리 Skill을 거치지 않았다. 버튼을 누르면 세션의
+Claude가 브랜치를 push하고 `gh pr create`를 돌린다(code.claude.com/docs/en/desktop, 2026-12-09 확인). 버튼을 레포
+Skill에 연결하는 설정은 문서에 없다. 대신 Claude가 하는 일이라 Claude가 읽는 지침으로 순서를 정할 수 있다.
+
+- **AGENTS.md에 한 줄 포인터를 두고 본문은 workflow.md §6에 둔다.** 버튼·자연어 요청 모두 AGENTS.md를 읽은 에이전트가
+  처리한다. Codex도 같은 파일을 읽어 "PR 만들어줘"에 같은 순서를 따른다.
+- **`disable-model-invocation`은 그대로 둔다.** 끄면 Claude가 PR과 무관한 맥락에서도 Skill을 부를 수 있다. 이 설정이
+  막는 것은 Skill 호출이지 파일을 읽는 것이 아니라서, 에이전트가 SKILL.md를 읽고 따르면 같은 결과가 난다. 버튼을 누른
+  것 자체가 사람의 PR 요청이라 "부작용이 있는 Skill은 사람이 부를 때만"이라는 원칙과도 맞는다.
+- 버튼이 보내는 프롬프트는 문서에 없어 확인하지 못했다. 머지 뒤 새 세션에서 버튼으로 PR을 만들어 순서를 따르는지 본다.
+
 ## 추천 엔진 처리 흐름
 
 ```
