@@ -99,6 +99,15 @@ PR을 열기 전에 `/code-review`로 스스로 검토하고, 나온 지적을 �
 소규모 팀에서 사람 리뷰는 가장 희소한 자원이다. 기계가 먼저 걸러낸 뒤
 사람은 **판단이 필요한 것만** 보게 한다.
 
+**문서만 바뀐 PR은 `/code-review`를 생략해도 된다.** 생략하면 PR 본문 "검증"의 해당 항목에
+"해당 없음 — 문서만 변경, 리뷰 봇 검토로 대체"라고 적는다. 기준은 둘 다 맞아야 한다:
+
+- 바뀐 파일이 전부 `.md`다. 리뷰 봇이 문서 PR로 보는 기준(`scripts/review-gate-rules.mjs`의 `isDocsOnly`)과 같다
+- 에이전트 지침이 없다. `AGENTS.md`·`CLAUDE.md`(하위 폴더 포함)·`.agents/skills/`·`.claude/`를 바꿨으면 `.md`라도
+  `/code-review`를 돌린다. 에이전트의 행동을 바꾸는 파일이라 코드처럼 본다
+
+이유는 [architecture.md](architecture.md) "왜 문서만 바뀐 PR은 `/code-review`를 생략해도 되는가".
+
 ## 6. PR → 리뷰 → 머지
 
 4~6단계(검증·사전 리뷰·PR 생성)는 `/ship`(Claude Code) 또는 `$ship`(Codex) Skill이 순서대로 실행한다

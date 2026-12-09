@@ -64,6 +64,7 @@ git commit                                                  # 훅을 거친다
 
 1. `pnpm verify`를 통과시킨다. 실패하면 고치고 다시 돌린다.
 2. 쓰는 도구의 코드 리뷰를 돌린다 (Claude Code: `/code-review`). 지적은 고치거나, 고치지 않는 이유를 PR 본문에 적는다.
+   문서만 바뀐 PR이면 생략할 수 있다. 기준과 PR 본문 문구는 [docs/workflow.md](../../../docs/workflow.md) §5.
 3. 고쳤으면 1로 돌아간다.
 
 ## 5. PR 본문
