@@ -19,7 +19,7 @@ CI의 Windows job이 이를 매 PR마다 확인하고, 필수 체크로 걸려 �
 
 - API 로그 경로 테스트: 기대값 `/tmp/custom.jsonl` ≠ 실제 `C:\tmp\custom.jsonl`
 - web 테스트: `Timeout waiting for worker to respond` (원인 미확인)
-- `gh` 미설치로 `$ship`의 PR 생성 단계 불가
+- `gh` 미설치로 `$ship`(현 `$stin-ship`)의 PR 생성 단계 불가
 
 ## 변경할 파일
 
