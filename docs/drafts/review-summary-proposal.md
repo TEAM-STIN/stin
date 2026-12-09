@@ -2,7 +2,7 @@
 
 - 작성일: 2026-11-18
 - 상태: 제안 (팀장 검토 대기)
-- 관련 문서: `docs/requirements.md` §5.8 리뷰, §10-6 수익 모델
+- 관련 문서: `docs/requirements.md` §5.8 리뷰, `docs/business.md` §1 수익 모델
 
 ## 한 줄 요약
 
