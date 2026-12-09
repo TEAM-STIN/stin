@@ -278,7 +278,7 @@ UI는 Figma에서 화면을 충분히 먼저 그린 다음 그 시안을 토대�
 
 ### 왜 Skill을 .agents/skills에 두고 .claude/skills는 링크로 두는가 (2026-12-01)
 
-PR 마무리 절차(`/ship`)를 Skill로 만들었다. 이 레포는 Claude Code와 Cursor를 함께 쓰고, GPT(Codex)를
+PR 마무리 절차(`/ship`, 2026-12-09에 `/stin-ship`으로 이름 변경)를 Skill로 만들었다. 이 레포는 Claude Code와 Cursor를 함께 쓰고, GPT(Codex)를
 쓰는 사람도 있다. Skill 형식(`SKILL.md`)은 Claude Code와 Codex가 같지만 읽는 위치가 다르다.
 Claude Code는 `.claude/skills/`, Codex는 `.agents/skills/`를 읽는다. 둘 다 심볼릭 링크 폴더를 공식 지원한다.
 
@@ -412,7 +412,7 @@ Windows 기준의 작업 방법은 [workflow.md](workflow.md) "Windows에서 작
 
 ### 왜 문서만 바뀐 PR은 `/code-review`를 생략해도 되는가 (2026-12-09)
 
-`/ship` Skill과 PR 템플릿은 `/code-review`를 예외 없이 요구했다. 2026-12-09 유저 플로우 문서 PR(#84)은
+PR 마무리 Skill과 PR 템플릿은 `/code-review`를 예외 없이 요구했다. 2026-12-09 유저 플로우 문서 PR(#84)은
 문서만 바꿨는데 이 항목을 채울 방법이 없어, 본문에 "해당 없음"을 규칙 근거 없이 적었다. 규칙에 없는 예외를
 사람마다 따로 판단하면 같은 PR이 누구는 리뷰를 돌리고 누구는 건너뛴다.
 
@@ -424,6 +424,24 @@ Windows 기준의 작업 방법은 [workflow.md](workflow.md) "Windows에서 작
   실제로 어떻게 읽히는지는 PR 쪽에서 `/code-review`로 확인한다.
 
 규칙 본문은 [workflow.md](workflow.md) §5, Skill과 PR 템플릿은 거기를 가리키기만 한다.
+
+### 왜 PR 마무리 Skill 이름을 `stin-ship`으로 바꿨는가 (2026-12-09)
+
+Claude Code가 `ship`·`ship-local`·`steward`를 기본 명령용 예약 이름으로 둔다. 같은 이름의 프로젝트 Skill은
+**로드되지 않고**, 사람이 `/ship`을 입력하면 기본 `/ship`(커밋·push 후 PR을 최대 7일 지켜봄)이 돈다
+(code.claude.com/docs/en/skills "Resolve skills that share a name", 같은 사이트 "ship-command-troubleshooting",
+2026-12-09 확인). 다른 기본 Skill(`/doctor` 등)과 달리 프로젝트 Skill로 덮어쓸 수 없다.
+레포의 마무리 절차(계획 확인·커밋 정리·PR 템플릿)가 조용히 빠진다.
+
+- **이름을 `stin-ship`으로 바꿨다.** Claude Code는 `/stin-ship`, Codex는 `$stin-ship`. 폴더 이름이 곧 두 도구의
+  호출 이름이라 Codex 쪽도 함께 바뀐다. 한 폴더를 두 도구가 쓰는 구조(위 "왜 Skill을 .agents/skills에…")를 지키려고
+  도구별로 이름을 다르게 두지 않았다.
+- **기본 `/ship`을 끄지 않았다.** `CLAUDE_CODE_DISABLE_SHIP=1`로 이름을 지킬 수 있지만 팀 전원의 기본 `/ship`과
+  `/steward`가 함께 꺼진다. 레포 절차를 쓰려면 이름만 다르면 충분하다.
+- 2026-12-01에 "새 세션에서 `/ship`이 보인다"고 확인한 기록([014](exec-plans/completed/014-plan-and-ship-tools.md))은
+  기본 `/ship`을 본 것일 수 있다. 완료된 계획은 기록이라 고치지 않는다.
+
+새 Skill 이름을 정할 때는 Claude Code 명령 목록(code.claude.com/docs/en/commands)과 겹치지 않는지 먼저 본다.
 
 ## 추천 엔진 처리 흐름
 

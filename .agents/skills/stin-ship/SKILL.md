@@ -1,10 +1,10 @@
 ---
-name: ship
-description: 작업 브랜치를 PR로 마무리한다. 커밋 정리, pnpm verify, 코드 리뷰 반영, PR 본문 작성, PR 생성(이미 있으면 갱신)까지. 사람이 /ship(Claude Code) 또는 $ship(Codex)로 부를 때만 쓴다.
+name: stin-ship
+description: 작업 브랜치를 PR로 마무리한다. 커밋 정리, pnpm verify, 코드 리뷰 반영, PR 본문 작성, PR 생성(이미 있으면 갱신)까지. 사람이 /stin-ship(Claude Code) 또는 $stin-ship(Codex)로 부를 때만 쓴다.
 disable-model-invocation: true
 ---
 
-# /ship — PR 마무리
+# /stin-ship — PR 마무리
 
 이 Skill은 **순서만** 담는다. 규칙 본문은 아래 링크한 문서에 있고, 여기에 복사하지 않는다.
 문서와 이 Skill이 다르면 문서를 따르고, 이 Skill을 고친다.

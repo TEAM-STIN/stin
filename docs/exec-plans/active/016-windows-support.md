@@ -8,7 +8,7 @@
 ## 목표
 
 팀원 한 명이 Windows에서 작업한다. Windows(Git for Windows + PowerShell, 에이전트는 Codex)에서
-`pnpm install` → `pnpm verify` → `$ship`으로 PR 생성까지 macOS와 같은 절차로 끝난다.
+`pnpm install` → `pnpm verify` → `$stin-ship`(2026-12-09 이전 `$ship`)으로 PR 생성까지 macOS와 같은 절차로 끝난다.
 CI의 Windows job이 이를 매 PR마다 확인하고, 필수 체크로 걸려 있다.
 
 ## 배경
@@ -67,7 +67,7 @@ CI의 Windows job이 이를 매 PR마다 확인하고, 필수 체크로 걸려 �
 
 - `pnpm verify` green (macOS, push 훅)
 - PR의 CI에서 `verify (windows)` job 결과 확인
-- 팀원이 Windows + Codex에서 `pnpm verify`, `$ship` 실행
+- 팀원이 Windows + Codex에서 `pnpm verify`, `$stin-ship` 실행
 
 ## 미결 / 후속
 

@@ -110,9 +110,11 @@ PR을 열기 전에 `/code-review`로 스스로 검토하고, 나온 지적을 �
 
 ## 6. PR → 리뷰 → 머지
 
-4~6단계(검증·사전 리뷰·PR 생성)는 `/ship`(Claude Code) 또는 `$ship`(Codex) Skill이 순서대로 실행한다
-([SKILL.md](../.agents/skills/ship/SKILL.md)). Skill은 순서만 담고 규칙은 이 문서와 [conventions.md](conventions.md)를
+4~6단계(검증·사전 리뷰·PR 생성)는 `/stin-ship`(Claude Code) 또는 `$stin-ship`(Codex) Skill이 순서대로 실행한다
+([SKILL.md](../.agents/skills/stin-ship/SKILL.md)). Skill은 순서만 담고 규칙은 이 문서와 [conventions.md](conventions.md)를
 가리킨다. 위치와 이유는 [architecture.md](architecture.md)의 "왜 Skill을 .agents/skills에 두고 .claude/skills는 링크로 두는가".
+`/ship`을 입력하면 레포 Skill이 아니라 Claude Code 기본 `/ship`이 돈다. 이름을 바꾼 이유는
+[architecture.md](architecture.md) "왜 PR 마무리 Skill 이름을 `stin-ship`으로 바꿨는가".
 
 - PR 본문에 exec-plan 링크를 넣는다. 생략했으면 생략 이유를 한 줄 적는다
 - CI와 리뷰 봇(아래)이 실질적인 게이트다. 사람 승인은 민감 경로([team.md](team.md) "코드 오너")에만 필요하다.
