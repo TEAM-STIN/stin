@@ -32,7 +32,7 @@
 ## 로컬 실행 방법
 
 준비물: Node 24 이상, pnpm(버전은 `package.json`의 `packageManager`), Docker, GitHub CLI(`gh`, `gh auth login`까지).
-`gh`는 PR 생성·CI 확인(`gh pr checks`)과 `/ship`·`$ship` Skill이 쓴다.
+`gh`는 PR 생성·CI 확인(`gh pr checks`)과 `/stin-ship`·`$stin-ship` Skill이 쓴다.
 
 ```bash
 # 먼저 환경변수 파일부터. 없으면 pnpm install이 실패한다

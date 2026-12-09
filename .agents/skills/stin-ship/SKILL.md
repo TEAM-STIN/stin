@@ -1,10 +1,10 @@
 ---
-name: ship
-description: 작업 브랜치를 PR로 마무리한다. 커밋 정리, pnpm verify, 코드 리뷰 반영, PR 본문 작성, PR 생성(이미 있으면 갱신)까지. 사람이 /ship(Claude Code) 또는 $ship(Codex)로 부를 때만 쓴다.
+name: stin-ship
+description: 작업 브랜치를 PR로 마무리한다. 커밋 정리, pnpm verify, 코드 리뷰 반영, PR 본문 작성, PR 생성(이미 있으면 갱신)까지. Skill 호출은 사람이 /stin-ship(Claude Code) 또는 $stin-ship(Codex)로 할 때만. 사람이 다른 방법(Create PR 버튼 등)으로 PR을 요청하면 에이전트는 호출하지 말고 이 파일을 읽어 따른다.
 disable-model-invocation: true
 ---
 
-# /ship — PR 마무리
+# /stin-ship — PR 마무리
 
 이 Skill은 **순서만** 담는다. 규칙 본문은 아래 링크한 문서에 있고, 여기에 복사하지 않는다.
 문서와 이 Skill이 다르면 문서를 따르고, 이 Skill을 고친다.
@@ -64,6 +64,7 @@ git commit                                                  # 훅을 거친다
 
 1. `pnpm verify`를 통과시킨다. 실패하면 고치고 다시 돌린다.
 2. 쓰는 도구의 코드 리뷰를 돌린다 (Claude Code: `/code-review`). 지적은 고치거나, 고치지 않는 이유를 PR 본문에 적는다.
+   문서만 바뀐 PR이면 생략할 수 있다. 기준과 PR 본문 문구는 [docs/workflow.md](../../../docs/workflow.md) §5.
 3. 고쳤으면 1로 돌아간다.
 
 ## 5. PR 본문

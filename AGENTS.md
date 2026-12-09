@@ -51,6 +51,7 @@ DB는 PostgreSQL + Prisma 7. 배포는 AWS EC2 + Nginx + Docker Compose.
 6. **결정을 내렸으면 [docs/architecture.md](docs/architecture.md)에 "왜"를 남긴다.** 코드만 남기지 않는다.
 7. **레포 밖 지식에 의존하지 않는다.** 슬랙·구글독스·외부 시안에만 있는 합의는
    에이전트에게 존재하지 않는 것이다. 근거가 필요하면 먼저 레포로 옮긴다.
+8. **PR은 앱의 Create PR 버튼으로 만들 때도 `stin-ship` Skill 순서를 따른다.** [docs/workflow.md](docs/workflow.md) §6.
 
 ## 자주 쓰는 명령
 
