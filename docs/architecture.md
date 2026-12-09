@@ -323,8 +323,15 @@ GitHub는 머지 흐름 안에서 브랜치를 지울 때만 쌓인 PR의 base�
 - 머지된 브랜치가 원격에 쌓이지 않는다.
 - 지운 브랜치는 PR 화면의 "Restore branch"로 되살릴 수 있다. 로컬 브랜치와 worktree에는 영향이 없다.
 
-**merge commit만 쓴다 (2026-12-01 정함).** 레포 설정은 squash·rebase도 허용하지만 쓰지 않는다. squash는 커밋을
-새로 만들어서, 그 브랜치 위에 쌓인 PR이 이미 들어간 변경을 다시 보여 주거나 충돌한다. 이 레포는 원래 merge commit을 써 왔다.
+**merge commit만 쓴다 (2026-12-01 정함).** squash·rebase는 커밋을 새로 만들어서, 그 브랜치 위에 쌓인 PR이
+이미 들어간 변경을 다시 보여 주거나 충돌한다. 이 레포는 원래 merge commit을 써 왔다.
+
+- **squash·rebase 머지를 레포 설정에서 껐다 (2026-12-09).** 그전에는 설정이 허용하고 문서로만 막아서, 머지 버튼에서
+  실수로 고를 수 있었다. 이제 GitHub가 merge commit 외의 방법을 막는다.
+- 2026-12-09에 squash 전환을 다시 검토했고 유지하기로 했다. squash의 이점(PR당 커밋 하나인 히스토리)은
+  `git log --first-parent main`으로 얻을 수 있고, 쌓인 PR 문제는 squash로 풀리지 않는다.
+- 브랜치 보호의 `required_linear_history`는 꺼져 있어야 한다. 켜면 merge commit까지 막혀 머지할 방법이 남지 않는다.
+- 다시 허용하려면 이 항목을 갱신하면서 레포 설정(Settings → General → Pull Requests)을 바꾼다.
 
 **브랜치 보호 `strict`는 켜져 있다 (기존 설정).** PR 브랜치가 `main`의 최신 커밋을 포함해야 머지된다. 언제 왜 켰는지는
 기록이 없다. 효과는 머지 직전 상태로 CI를 한 번 더 돌린다는 것이고, 대가는 쌓인 PR마다 `gh pr update-branch`와
