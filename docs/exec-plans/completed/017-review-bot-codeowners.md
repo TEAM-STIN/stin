@@ -47,7 +47,7 @@ Claude Approvals는 쓸 수 없다.
 |---|---|
 | 실행 도구 | `anthropics/claude-code-action@v1` |
 | 인증 | 레포 secret `CLAUDE_CODE_OAUTH_TOKEN` (`kkyom` 계정, `claude setup-token`으로 발급) |
-| 모델 | `.md`만 바뀐 PR은 `--model sonnet --effort medium`, 그 밖은 `--model opus --effort medium`. `--fallback-model`은 쓰지 않음 |
+| 모델 | `.md`만 바뀐 PR은 `--model sonnet --effort medium`, 그 밖은 `--model opus --effort medium`. `--fallback-model`은 쓰지 않음. 2026-12-10부터 Sonnet은 effort high, 구독은 Max — architecture.md 리뷰 봇 항목 |
 | 판정 형식 | `--json-schema`로 `{ blocking: boolean, findings: [...] }`를 받아 `structured_output`으로 판정 |
 | 상한 | job timeout 20분, `--max-turns 30` |
 | 트리거 | `pull_request` (opened·synchronize·reopened·ready_for_review), `pull_request_review` (submitted) |

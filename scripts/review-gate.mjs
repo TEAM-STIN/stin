@@ -25,6 +25,7 @@ import {
   planRun,
   redactSecrets,
   renderComment,
+  selectEffort,
   selectModel,
   staticReason,
   validApprovers,
@@ -99,13 +100,14 @@ function plan() {
     patchId,
   });
   const model = selectModel(files);
-  const info = { ...result, patchId, lines, model };
+  const effort = selectEffort(model);
+  const info = { ...result, patchId, lines, model, effort };
   console.log(JSON.stringify(info));
   setOutput('plan', JSON.stringify(info));
   setOutput('action', result.action);
   if (result.action !== 'review') return;
 
-  setStatus({ state: 'pending', description: `봇 리뷰 중 (${model})` });
+  setStatus({ state: 'pending', description: `봇 리뷰 중 (${model}, effort ${effort})` });
   // 봇에게 Bash를 주지 않으려고 diff를 미리 파일로 만든다 (.gitignore 대상)
   const mergeBase = git('merge-base', base, 'HEAD').trim();
   mkdirSync('.review-bot', { recursive: true });
@@ -125,7 +127,7 @@ function plan() {
     'claude_args',
     [
       // 프로젝트 설정(.claude/)을 읽지 않는다. 위에서 base로 되돌린 것과 겹치는 방어
-      `--model ${model} --effort medium --max-turns 30 --setting-sources user`,
+      `--model ${model} --effort ${effort} --max-turns 30 --setting-sources user`,
       `--json-schema '${schema}'`,
       // Bash 없음. 레포 밖(환경변수가 보이는 /proc, runner 임시 폴더 등)은 읽지 못하게 한다.
       // 그래도 새면 finish의 redactSecrets가 마지막으로 가린다
@@ -208,7 +210,7 @@ function finish() {
   }
   const approvers = verdict.state === 'unreviewable' ? collectApprovers(info.patchId) : [];
   const status = finalStatus({ ...verdict, approvers });
-  const body = renderComment({ ...verdict, approvers, model: info.model, patchId: info.patchId, lines: info.lines });
+  const body = renderComment({ ...verdict, approvers, model: info.model, effort: info.effort, patchId: info.patchId, lines: info.lines });
   upsertComment(redactSecrets(body, [env.REDACT_OAUTH, env.GH_TOKEN]), existing);
   setStatus(status);
   console.log(`${verdict.state} → ${status.state}: ${status.description}`);
