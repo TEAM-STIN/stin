@@ -16,6 +16,7 @@ import {
   redactSecrets,
   renderComment,
   renderMarker,
+  selectEffort,
   selectModel,
   staticReason,
   validApprovers,
@@ -39,6 +40,11 @@ describe('줄 수와 모델', () => {
     assert.equal(selectModel(parseNumstat('1\t0\tdocs/a.md\n2\t0\tAGENTS.md')), 'sonnet');
     assert.equal(selectModel(parseNumstat('1\t0\tdocs/a.md\n2\t0\tscripts/a.mjs')), 'opus');
     assert.equal(selectModel([]), 'opus');
+  });
+
+  it('effort는 sonnet이면 high, opus면 medium', () => {
+    assert.equal(selectEffort('sonnet'), 'high');
+    assert.equal(selectEffort('opus'), 'medium');
   });
 });
 
@@ -301,11 +307,13 @@ describe('renderComment', () => {
       state: 'blocked',
       patchId: 'P',
       model: 'opus',
+      effort: 'medium',
       findings: [
         { severity: 'blocking', rule: 'secret', file: 'apps/api/.env.example', line: 3, message: '실제 키 커밋됨' },
         { severity: 'comment', file: 'a.ts', message: '테스트 없음' },
       ],
     });
+    assert.match(body, /모델: `opus` \(effort medium\)/);
     assert.match(body, /차단 지적[\s\S]*apps\/api\/\.env\.example:3` \[secret\][\s\S]*참고 지적[\s\S]*a\.ts/);
   });
 });

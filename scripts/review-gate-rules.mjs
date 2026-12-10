@@ -46,6 +46,11 @@ export function selectModel(files) {
   return isDocsOnly(files) ? 'sonnet' : 'opus';
 }
 
+/** Sonnet은 high, Opus는 medium. 이유: docs/architecture.md "왜 리뷰 봇이 리뷰하지 못하면 막고…"의 effort 항목. */
+export function selectEffort(model) {
+  return model === 'sonnet' ? 'high' : 'medium';
+}
+
 /**
  * 봇을 돌리기 전에 정해지는 "리뷰 불가" 사유. 없으면 null.
  * fork PR은 여기서 다루지 않는다 — 토큰이 읽기 전용이라 status를 쓸 수 없어 workflow가 아예 돌지 않는다.
@@ -234,7 +239,7 @@ export function finalStatus({ state, reason, approvers = [] }) {
 }
 
 /** PR에 남길 봇 코멘트. 마커에는 봇 자신의 판정만 적는다 (승인으로 풀려도 unreviewable 유지). */
-export function renderComment({ state, reason, findings = [], summary = '', model, patchId, lines, approvers = [] }) {
+export function renderComment({ state, reason, findings = [], summary = '', model, effort, patchId, lines, approvers = [] }) {
   const head = {
     pass: '### ✅ 리뷰 봇: 통과',
     blocked: '### ⛔ 리뷰 봇: 차단',
@@ -257,7 +262,7 @@ export function renderComment({ state, reason, findings = [], summary = '', mode
     return out.join('\n');
   }
 
-  if (model) out.push(`모델: \`${model}\``, '');
+  if (model) out.push(`모델: \`${model}\`${effort ? ` (effort ${effort})` : ''}`, '');
   if (summary) out.push(summary, '');
   const blocking = findings.filter((f) => f.severity === 'blocking');
   const others = findings.filter((f) => f.severity !== 'blocking');
